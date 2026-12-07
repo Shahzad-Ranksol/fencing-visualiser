@@ -343,10 +343,10 @@ h2{font-weight:700;letter-spacing:-.03em;font-size:24px;line-height:1.15}
 </head>
 <body>
 <div class="demo" role="toolbar" aria-label="Demo controls">
-  <div class="seg" id="prodSeg"><button data-prod="door" class="on">Front doors</button><button data-prod="kitchen">Kitchens</button></div>
+  <div class="seg" id="prodSeg"><button data-prod="door" hidden disabled>Front doors</button><button data-prod="kitchen" class="on">Kitchens</button></div>
 </div>
 <div class="shell">
-<div class="app" id="app" data-product="door">
+<div class="app" id="app" data-product="kitchen">
   <header class="top">
     <div class="brand"><span class="mark" id="brandMark">NC</span><span id="brandName">Native Coast</span><span class="bsub" id="brandSub">Doors</span></div>
     <div class="right"><a class="vswitch" href="/realistic">Realistic 3D</a><span class="stepinfo" id="stepInfo">Takes 60 seconds</span></div>
@@ -381,6 +381,8 @@ const trim = (v,d) => v.toFixed(d).replace(/\.?0+$/,'');
 /* short form: $850 · $42.5K · $1.25M (international millions, never lakh) */
 const fmtK = n => n>=1e6 ? `$${trim(n/1e6,2)}M` : n>=1e4 ? `$${trim(n/1e3,1)}K` : fmt(n);
 /* Brand block: swap name, phone and trust line per client */
+/* Front-door configurator is switched off for now; set true to bring it back. */
+const DOORS_ENABLED = false;
 const BRANDS = {
   door:    { mark:'NC', name:'Native Coast', sub:'Doors',    phone:'+1 (555) 010-0000', trust:[['Up to 5-yr','warranty'],['Solid wood','& Italian doors'],['Made by','professionals']] },
   kitchen: { mark:'NC', name:'Native Coast', sub:'Kitchen Appliances', phone:'+1 (555) 010-0000', trust:[['DuPont Corian®','fabricators'],['500+','kitchens fitted'],['Up to 5-yr','warranty']] }
@@ -469,7 +471,7 @@ const FIN = { brass:'#C9A24D', gold:'#D4AF37', chrome:'#D6DADE', black:'#202122'
    STATE
    ===================================================================== */
 const S = {
-  product:'door', device:'desktop',
+  product:'kitchen', device:'desktop',
   door:{ step:0, range:'mapao', height:'96', finish:'creed', glass:'solid', frame:'match', double:false, side:false, top:false,
          handle:'plaza', lock:'e50', plate:true, termite:true, number:'1428', family:'The Carters', open:false, evening:false, photo:null, done:null },
   kitchen:{ step:0, layout:'island', front:'slab', colour:'cappuccino', worktop:'designer', handle:'goldbar',
@@ -872,7 +874,7 @@ function submitLead(){
   renderPanel(); toast('Booking request sent');
 }
 document.getElementById('prodSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setProduct(b.dataset.prod)});
-function setProduct(p){ if(p!=='door'&&p!=='kitchen') return; S.product=p; try{ if(location.hash!=='#'+(p==='door'?'doors':'kitchens')) location.hash=p==='door'?'doors':'kitchens'; }catch(e){} renderPanel(); V.setProduct(p); }
+function setProduct(p){ if(p!=='door'&&p!=='kitchen') return; if(p==='door'&&!DOORS_ENABLED) return; S.product=p; try{ if(location.hash!=='#'+(p==='door'?'doors':'kitchens')) location.hash=p==='door'?'doors':'kitchens'; }catch(e){} renderPanel(); V.setProduct(p); }
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);const p=h==='kitchens'?'kitchen':h==='doors'?'door':null;if(p&&p!==S.product)setProduct(p)});
 
 /* =====================================================================
@@ -1336,7 +1338,7 @@ async function init3D(){
 /* =====================================================================
    BOOT
    ===================================================================== */
-(()=>{const h=location.hash.slice(1);if(h==='kitchens')S.product='kitchen'})();
+(()=>{const h=location.hash.slice(1);if(h==='kitchens'||!DOORS_ENABLED)S.product='kitchen';else if(h==='doors')S.product='door'})();
 renderPanel();
 init3D();
 </script>
