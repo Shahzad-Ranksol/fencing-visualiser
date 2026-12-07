@@ -1003,7 +1003,7 @@ async function init3D(){
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
   el.prepend(R.domElement);
   const cam=new T.PerspectiveCamera(36,1,.05,80);
-  const ctl=new OrbitControls(cam,R.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=false; ctl.rotateSpeed=.65; ctl.zoomSpeed=.8;
+  const ctl=new OrbitControls(cam,R.domElement); ctl.enableDamping=true; ctl.dampingFactor=.08; ctl.enablePan=false; ctl.rotateSpeed=.65; ctl.enableZoom=false;
   const pm=new T.PMREMGenerator(R);
   let bloom=null;
 
