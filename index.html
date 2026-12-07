@@ -1265,7 +1265,7 @@ async function init3D(){
   const CAMS={
     door:{ intro:[[1.9,1.75,6.2],[0,1.4,0]], range:[[1.0,1.65,5.2],[0,1.4,0]], finish:[[-1.0,1.65,5.2],[0,1.4,0]], glass:[[.45,1.7,3.0],[0,1.55,0]],
            frame:[[1.4,1.85,6.4],[0,1.5,0]], hardware:[[.8,1.3,1.7],[.22,1.08,0]], touches:[[-1.5,1.55,3.1],[-.7,1.45,0]], review:[[1.9,1.75,6.0],[0,1.4,0]] },
-    kitchen:{ intro:[[3.9,3.0,4.6],[-.45,.9,-.7]], layout:[[3.9,3.4,4.6],[-.45,.7,-.7]], doors:[[3.3,2.4,3.6],[-.6,.8,-1.0]], worktop:[[.35,1.75,.15],[-1.1,.85,-1.75]],
+    kitchen:{ intro:[[3.9,3.0,4.6],[-.45,.9,-.7]], layout:[[3.9,3.0,4.6],[-.45,.9,-.7]], doors:[[3.3,2.4,3.6],[-.6,.8,-1.0]], worktop:[[.35,1.75,.15],[-1.1,.85,-1.75]],
               handles:[[.1,1.45,-.25],[-1.3,.75,-1.6]], extras:[[3.9,3.0,4.6],[-.45,.9,-.7]], review:[[3.6,2.9,4.4],[-.45,.9,-.7]] }
   };
   let tw=null;
@@ -1289,7 +1289,7 @@ async function init3D(){
   }
   let pend=false; V.update=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;rebuild()})};
   V.camForStep=(anim)=>{const c=CAMS[S.product][stepKey()]||CAMS[S.product].intro;let pos=fitDist(c[0],c[1]);
-    if(S.product==='kitchen'&&stepKey()==='intro'){const t=c[1],d=Math.hypot(pos[0]-t[0],pos[1]-t[1],pos[2]-t[2]),k=ctl.maxDistance*.99/d;pos=[t[0]+(pos[0]-t[0])*k,t[1]+(pos[1]-t[1])*k,t[2]+(pos[2]-t[2])*k]} // open fully zoomed out
+    if(S.product==='kitchen'&&(stepKey()==='intro'||stepKey()==='layout')){const t=c[1],d=Math.hypot(pos[0]-t[0],pos[1]-t[1],pos[2]-t[2]),k=ctl.maxDistance*.99/d;pos=[t[0]+(pos[0]-t[0])*k,t[1]+(pos[1]-t[1])*k,t[2]+(pos[2]-t[2])*k]} // open fully zoomed out
     if(anim)camTo(pos,c[1]);else{cam.position.set(...pos);ctl.target.set(...c[1]);tw=null}};
   V.setProduct=p=>{active=p;applyLimits(p);rebuild();V.camForStep(false);ctl.update()};
   V.snapshot=()=>{if(S.product!=='kitchen')return null;R.render(KS.scene,cam);const c=R.domElement,t=cv(480,Math.round(480*c.height/c.width));t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL('image/jpeg',.85)};
