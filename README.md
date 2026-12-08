@@ -1,19 +1,23 @@
-# NTC Visualiser
+# Native Coast Fence Visualiser
 
-A 3D door and kitchen visualiser built as a white-label concept (currently branded "Native Coast"). Customers design a front door or kitchen in the browser, see it on a photo of their own house, and book a free home visit.
+A 3D fence layout visualiser built as a white-label concept (currently branded "Native Coast"). Customers plan a fence around a house in the browser, get a guide price and book a free site survey.
 
 **Live:** https://ntc-visualiser.vercel.app
 
 ## Features
 
-- **3D front doors and kitchens.** Rendered with [three.js](https://threejs.org/). You can rotate the view, open and close the door, and reset the camera.
-- **Materials and finishes.** Choose woods such as oak and walnut, marble and granite surfaces, and different handles and hinges. The price updates as you change options.
-- **Day and evening lighting.** Preview the design in daylight or at night.
-- **On my house.** Take or upload a photo of your house and place the door on it, or try a sample house.
-- **Snapshot.** Save an image of your design.
-- **Booking flow.** Book a free visit with your name, mobile number, city, ZIP code and a preferred time to call.
-- **US English UI and US dollar pricing**, white-label branding set in the `BRANDS` config. Amounts use international formatting ($42.5K, $1.25M).
+- **House in the middle, fence all around.** A procedural house sits on its plot, with a garden, path, driveway and street. You can rotate the view and reset the camera.
+- **Layout.** Full perimeter, front + sides, back + sides, or front only. The fenced length (in feet) and price follow the layout.
+- **Style.** Classic picket, horizontal slat, privacy board or spindle railing.
+- **Colour and height.** White, black or natural wood, from 3 ft to 6 ft.
+- **Gates and extras.** A walk-through gate on the path, a double driveway gate, decorative post caps and solar post lights.
+- **Day and evening lighting.** In the evening the house windows, porch lights and post lights glow.
+- **Snapshot.** Add an image of your design to the enquiry.
+- **Booking flow.** Book a free site survey with your name, mobile number, city, ZIP code and a preferred time to call.
+- **US English UI and US dollar pricing**, white-label branding set in the `BRANDS` config. The catalogue and per-foot prices are in `FENCE`, and the plot size is in `PLOT`.
 - **Mobile-first.** The layout is responsive and works on phones.
+
+The earlier front-door configurator is still in the code, switched off with `DOORS_ENABLED = false`.
 
 ## Realistic version
 
@@ -25,7 +29,7 @@ This version has the same designer, pricing and booking flow, with a more photor
 - **Scanned materials.** PBR texture sets (colour, normal and roughness maps) for oak veneer, stone cladding, sandstone, plaster, pavers and floor tiles. The oak is desaturated in the browser and tinted to each finish, so every wood option keeps its colour.
 - **Real glass.** Transmissive, refractive glass, so you can see the hallway through clear panels.
 - **Rounded edges, ambient occlusion and bloom.** Bevelled geometry, GTAO and gentle bloom for the evening lights, with neutral tone mapping so finish colours stay accurate.
-- **Photo render.** The ✦ button path-traces the current design with [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer). It takes about 30–40 s, then the image is denoised and can be downloaded. On kitchens, the render is also added to the enquiry.
+- **Photo render.** The ✦ button path-traces the current design with [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer). It takes about 30–40 s, then the image is denoised and can be downloaded. The render is also added to the fence enquiry.
 - **Lighter mode for slower phones.** It lowers the pixel ratio, turns off ambient occlusion and uses fewer path-tracing samples.
 
 The classic page links to the realistic one and back.
@@ -36,7 +40,7 @@ The HDRIs and textures in `assets/` are from [Poly Haven](https://polyhaven.com)
 
 ## Tech
 
-The app is a single static `index.html` with no build step.
+The app is two static pages, `index.html` and `realistic.html`, with no build step.
 
 - three.js `0.170.0`, loaded from jsDelivr through an import map
 - Google Fonts: Manrope
@@ -52,8 +56,7 @@ npx serve .
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Camera access for the "On my house" photo needs `localhost` or HTTPS.
-
+Then open http://localhost:8000.
 ## Deploy
 
 The repo is connected to Vercel. Every push to `main` deploys to production. To deploy by hand:
