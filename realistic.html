@@ -461,21 +461,21 @@ const FENCE = {
     {id:'backsides',name:'Back + sides',d:'Private backyard, open front',sides:['right','back','left']},
     {id:'front',name:'Front only',d:'A welcoming street line',sides:['front']},
   ],
-  styles:[
-    {id:'picket',name:'Classic picket',d:'Pointed pickets, open and friendly',ft:32},
-    {id:'slat',name:'Horizontal slat',d:'Modern boards with slim gaps',ft:48},
-    {id:'board',name:'Privacy board',d:'Tight vertical boards, full screen',ft:42},
-    {id:'rail',name:'Spindle railing',d:'Slim spindles with spear tops',ft:55},
+  styles:[ // prices per metre, posts, fixings and fitting included: r100 from 100 m, r1000 from 1000 m
+    {id:'picket',name:'Picket',d:'Classic timber pickets',r100:105,r1000:92},
+    {id:'herringbone',name:'Herringbone',d:'Chevron cedar boards in a black steel frame',r100:245,r1000:215,fixed:'Mixed cedar boards in a black steel frame'},
+    {id:'wired',name:'Wired',d:'Timber frame with welded wire mesh',r100:72,r1000:63},
+    {id:'slat',name:'Geometric slat',d:'Diagonal slats on a raised frame',r100:205,r1000:180},
   ],
   colours:[
-    {id:'white',name:'White',hex:'#F1EFEA',pct:.08},
-    {id:'black',name:'Black',hex:'#1E1F21',pct:.1},
-    {id:'wood',name:'Natural wood',hex:'#9A6B3F',wood:true,pct:0},
+    {id:'white',name:'White',fin:'Painted',hex:'#F1EFEA'},
+    {id:'black',name:'Black',fin:'Opaque stain',hex:'#1E1F21'},
+    {id:'cedar',name:'Western Red Cedar',fin:'Natural',hex:'#A0623A',wood:true},
   ],
-  heights:[{id:'3',name:'3 ft',m:.92,k:.82},{id:'4',name:'4 ft',m:1.22,k:1},{id:'5',name:'5 ft',m:1.52,k:1.16},{id:'6',name:'6 ft',m:1.83,k:1.32}],
+  heights:[{id:'0.9',name:'0.9 m',m:.9},{id:'1.2',name:'1.2 m',m:1.2},{id:'1.5',name:'1.5 m',m:1.5},{id:'1.8',name:'1.8 m',m:1.8}],
   extras:{ gate:{name:'Walk-through gate',d:'Matching gate on the front path, self-closing',p:650,front:true},
     drivegate:{name:'Double driveway gate',d:'Two matching leaves across the drive',p:2400,front:true},
-    caps:{name:'Decorative post caps',d:'Pyramid caps, or ball finials on railings',p:380},
+    caps:{name:'Decorative post caps',d:'Pyramid caps on every post',p:380},
     lights:{name:'Solar post lights',d:'Warm lights on top of the posts',p:520} }
 };
 const FIN = { brass:'#C9A24D', gold:'#D4AF37', chrome:'#D6DADE', black:'#202122', blackf:'#232425', anthracite:'#3B3D40', nickel:'#ABA69D', antique:'#8C6A3A', steel:'#B9BDC1' };
@@ -487,7 +487,7 @@ const S = {
   product:'fence', device:'desktop',
   door:{ step:0, range:'mapao', height:'96', finish:'creed', glass:'solid', frame:'match', double:false, side:false, top:false,
          handle:'plaza', lock:'e50', plate:true, termite:true, number:'1428', family:'The Carters', open:false, evening:false, photo:null, done:null },
-  fence:{ step:0, layout:'full', style:'picket', colour:'white', height:'4',
+  fence:{ step:0, layout:'full', style:'picket', colour:'white', height:'1.2',
             extras:{gate:true, drivegate:true, caps:false, lights:false}, evening:false, snaps:[], done:null },
   lead:{ name:'', phone:'', city:'New York', area:'', time:'Evening', consent:true },
 };
@@ -508,19 +508,19 @@ function doorPrice(d=S.door){
 }
 const effGlass = d => d.range==='glass'&&d.glass==='solid' ? 'satin' : d.glass;
 const monthly = t => Math.ceil(t/12/5)*5;
-const FT = 3.281;
 function fenceRuns(f=S.fence){ const L=byId(FENCE.layouts,f.layout), w=PLOT.x*2, d=PLOT.zf-PLOT.zb, front=L.sides.includes('front');
   let m=0; for(const s of L.sides) m += (s==='front'||s==='back') ? w : d;
   if(front) m -= PLOT.gate.w + PLOT.drive.w;
-  return {m, ft:Math.round(m*FT), front}; }
+  return {m:Math.round(m*10)/10, front}; }
+// Hollin pricing: the 100 m rate per metre, dropping to the 1000 m rate from 1000 m. Colour and height don't change the price.
+const fenceRate = (f=S.fence) => { const st=byId(FENCE.styles,f.style); return fenceRuns(f).m>=1000 ? st.r1000 : st.r100; };
 function fencePrice(f=S.fence){
-  const r=fenceRuns(f), st=byId(FENCE.styles,f.style), c=byId(FENCE.colours,f.colour), h=byId(FENCE.heights,f.height);
-  let t = r.ft*st.ft*h.k*(1+c.pct);
+  const r=fenceRuns(f); let t = r.m*fenceRate(f);
   for(const [key,on] of Object.entries(f.extras)) if(on && (r.front||!FENCE.extras[key].front)) t += FENCE.extras[key].p;
-  const rd = n => Math.round(n/100)*100;
-  return [rd(t), rd(t*1.18)];
+  return Math.round(t);
 }
-const fRange = () => { const [a,b]=fencePrice(); return `${fmtK(a)} – ${fmtK(b)}`; };
+const fRange = () => fmt(fencePrice());
+const fmtM = m => `${m.toLocaleString('en-US')} m`;
 
 /* =====================================================================
    PROCEDURAL TEXTURES (canvas) — used by 3D and by the UI swatches
@@ -640,6 +640,11 @@ const THUMB={}; function thumb(key,c){ if(THUMB[key]) return THUMB[key]; const t
 function T_grass(){ return TXC.grass ||= (()=>{const n=noiseGen(23),N=256,r=rng(6);const c=pix(N,N,(x,y,o)=>{const f=fbm(n,x/N*6,y/N*6,6,4),g=fbm(n,x/N*48,y/N*48,48,2);
   o[0]=clamp(78+f*34+g*16);o[1]=clamp(112+f*38+g*20);o[2]=clamp(52+f*18+g*8)});const X=c.getContext('2d');
   for(let i=0;i<2200;i++){X.fillStyle=r()<.5?'rgba(40,64,26,.35)':'rgba(170,190,110,.25)';X.fillRect(r()*N,r()*N,1,2+r()*3)}return c})(); }
+function T_herring(){ return TXC.herring ||= (()=>{const N=512,bw=30,n=noiseGen(29),pal=[[176,98,52],[150,82,44],[204,132,74],[122,66,38],[188,112,60],[58,38,28],[214,150,92],[140,74,40]];
+  return pix(N,N,(x,y,o)=>{const c=x<N/2?0:1,xl=c?N-1-x:x,s=(xl+y)/Math.SQRT2,k=Math.floor(s/bw),fr=s/bw-k,h=((k*2654435761+c*97)>>>0)%pal.length,p=pal[h];
+    const g=.9+fbm(n,(xl-y)/N*2,s/N*14,2,3)*.22, edge=(fr<.06||fr>.94)?.45:1, mid=Math.abs(x-N/2)<2?.3:1, k2=g*edge*mid;o[0]=clamp(p[0]*k2);o[1]=clamp(p[1]*k2);o[2]=clamp(p[2]*k2)})})(); }
+function T_mesh(){ return TXC.mesh ||= (()=>{const N=128,c=cv(N,N),x=c.getContext('2d');x.clearRect(0,0,N,N);x.fillStyle='#D9DCDF';
+  for(let i=0;i<N;i+=64){x.fillRect(i,0,5,N);x.fillRect(0,i,N,5)}return c})(); }
 function T_roof(){ return TXC.roof ||= (()=>{const N=256,c=cv(N,N),x=c.getContext('2d'),r=rng(55);x.fillStyle='#3A3D42';x.fillRect(0,0,N,N);
   const rh=32;for(let y=0;y<N;y+=rh){const off=(y/rh)%2?24:0;for(let xx=-48+off;xx<N;xx+=48){const v=62+r()*24|0;x.fillStyle=`rgb(${v},${v+2},${v+6})`;x.fillRect(xx+1,y+1,46,rh-4)}
     x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,y+rh-3,N,3)}return c})(); }
@@ -684,21 +689,22 @@ function layoutSVG(id){
   return `<svg viewBox="0 0 40 40" style="height:46px;color:#3A3833"><rect x="5" y="5" width="30" height="30" fill="#EDF0E4" stroke="#CFC6B8" stroke-dasharray="2 2"/><path d="M20 24.5V35" stroke="#D6CEBF" stroke-width="2"/><path d="M30.9 17.8V35" stroke="#D6CEBF" stroke-width="4.8"/><rect x="13.2" y="14" width="13.6" height="10.5" rx="1" fill="#BDB3A3"/>${i}</svg>`;
 }
 function styleSVG(id,c){
-  const fl=c.hex, sk=`stroke="${c.id==='white'?'rgba(0,0,0,.3)':'rgba(0,0,0,.15)'}" stroke-width=".6"`; let b='';
-  const post=x=>`<rect x="${x}" y="8" width="4" height="29.5" fill="${fl}" ${sk}/>`;
+  const fl=c.hex, sk=`stroke="${c.id==='white'?'rgba(0,0,0,.3)':'rgba(0,0,0,.15)'}" stroke-width=".6"`; let b='', pc=fl;
   if(id==='picket'){ b+=`<rect x="6" y="15" width="52" height="2.6" fill="${fl}" ${sk}/><rect x="6" y="29" width="52" height="2.6" fill="${fl}" ${sk}/>`;
     for(let x=8.5;x<55;x+=6.2) b+=`<path d="M${x} 37.5V12.5l2-3 2 3v25z" fill="${fl}" ${sk}/>`; }
-  if(id==='slat') for(let y=9.5;y<37;y+=4.1) b+=`<rect x="6" y="${y}" width="52" height="3.4" fill="${fl}" ${sk}/>`;
-  if(id==='board'){ for(let x=6;x<58;x+=4.35) b+=`<rect x="${x}" y="10" width="4.1" height="27.5" fill="${fl}" ${sk}/>`; b+=`<rect x="5" y="8.6" width="54" height="1.8" fill="${fl}" ${sk}/>`; }
-  if(id==='rail'){ for(let x=8;x<57;x+=3.6) b+=`<path d="M${x} 37.5V10.5l.7-1.6.7 1.6v27z" fill="${fl}" ${sk}/>`;
-    b+=`<rect x="6" y="13" width="52" height="2" fill="${fl}" ${sk}/><rect x="6" y="33" width="52" height="2" fill="${fl}" ${sk}/>`; }
+  if(id==='herringbone'){ pc='#232425'; b+=`<defs><clipPath id="hbc"><rect x="6" y="10" width="52" height="25"/></clipPath></defs><g clip-path="url(#hbc)">`;
+    const cols=['#B0623A','#CC8448','#7A4226','#3A2618','#D6965C','#965230']; let k=0;
+    for(let cx=6;cx<58;cx+=13) for(let t=-30;t<40;t+=3.4){const col=cols[(k++)%cols.length],l=((cx-6)/13)%2===0;
+      b+=`<path d="${l?`M${cx} ${10+t}l13 13v3.2l-13-13z`:`M${cx+13} ${10+t}l-13 13v3.2l13-13z`}" fill="${col}"/>`}
+    b+=`</g><rect x="6" y="10" width="52" height="25" fill="none" stroke="#232425" stroke-width="1.6"/>`; }
+  if(id==='wired'){ b+=`<g stroke="#9DA2A6" stroke-width=".5">`; for(let x=8;x<58;x+=3)b+=`<path d="M${x} 13V33"/>`; for(let y=14;y<33;y+=3)b+=`<path d="M6 ${y}H58"/>`;
+    b+=`</g><rect x="6" y="11" width="52" height="2.4" fill="${fl}" ${sk}/><rect x="6" y="33" width="52" height="2" fill="${fl}" ${sk}/>`; }
+  if(id==='slat'){ b+=`<defs><clipPath id="gsc"><rect x="6" y="13" width="52" height="19"/></clipPath></defs><g clip-path="url(#gsc)">`;
+    for(let y=15;y<32;y+=4) b+=`<rect x="6" y="${y}" width="52" height=".8" fill="${c.id==='white'?'#DDD8CF':fl}"/>`;
+    for(const [x0,dir] of [[6,1],[32,-1]]) for(let t=-24;t<30;t+=4.2) b+=`<path d="M${dir>0?x0+t:x0+26-t} 13l${dir*13} 19" stroke="${c.id==='white'?'#CFC9BE':fl}" stroke-width="1.5"/>`;
+    b+=`</g><rect x="6" y="11" width="52" height="2" fill="${fl}" ${sk}/><rect x="6" y="32" width="52" height="2" fill="${fl}" ${sk}/><rect x="31.2" y="13" width="1.6" height="19" fill="${fl}" ${sk}/>`; }
+  const post=x=>`<rect x="${x}" y="8" width="4" height="29.5" fill="${pc}" ${sk}/>`;
   return `<svg viewBox="0 0 64 40" style="height:46px"><path d="M0 37.5H64" stroke="#CFC6B8"/>${post(2)}${b}${post(58)}</svg>`;
-}
-function doorHandleSVG(kind,hex){
-  if(kind==='plate') return `<svg viewBox="0 0 40 40"><rect x="22" y="4" width="6" height="32" rx="2" fill="${hex}"/><rect x="9" y="11" width="17" height="4" rx="2" fill="${hex}"/><circle cx="25" cy="28" r="1.6" fill="#222"/></svg>`;
-  if(kind==='lever') return `<svg viewBox="0 0 40 40"><rect x="22" y="8" width="5" height="24" rx="2" fill="${hex}"/><rect x="9" y="13" width="16" height="4" rx="2" fill="${hex}"/></svg>`;
-  if(kind==='bar') return `<svg viewBox="0 0 40 40"><rect x="18" y="4" width="4" height="32" rx="2" fill="${hex}"/></svg>`;
-  return `<svg viewBox="0 0 40 40"><circle cx="20" cy="16" r="6" fill="${hex}"/><rect x="18.5" y="26" width="3" height="6" rx="1.5" fill="${hex}"/></svg>`;
 }
 
 /* =====================================================================
@@ -731,7 +737,7 @@ function introHTML(){
     <p class="lead">Pick a solid wood or Italian door, then the wood, glass, handle and digital lock. See it on a photo of your own house. Fixed price, installed.</p>
     <div class="pills"><span class="pill">${IC.shield}Solid &amp; engineered wood</span><span class="pill">${IC.star}Italian hardware</span><span class="pill">${IC.clock}Installed in one day</span></div>${trust}`
   : `<div class="eyebrow">Fence configurator</div><h1>Design your <em>dream fence</em></h1>
-    <p class="lead">Choose which sides of your home to fence, then the style, colour, height and gates, and see it built in 3D around a house. Get a guide price in about a minute, then book a free site survey.</p>
+    <p class="lead">Choose which sides of your home to fence, then the style, colour, height and gates, and see it built in 3D around a house. See the price per metre in about a minute, then book a free site survey.</p>
     <div class="pills"><span class="pill">${IC.house}Free site survey</span><span class="pill">${IC.shield}Built to local code</span><span class="pill">${IC.clock}Installed in 2–3 days</span></div>${trust}`;
 }
 function head(t,s){return `<div class="eyebrow">Step ${P().step} of ${steps().length}</div><h2>${t}</h2><p class="sub">${s}</p>`}
@@ -761,15 +767,17 @@ function doorStepHTML(id){
   if(id==='review') return reviewHTML();
 }
 function fenceStepHTML(id){
-  const f=S.fence, C=byId(FENCE.colours,f.colour), r=fenceRuns(f);
+  const f=S.fence, C=byId(FENCE.colours,f.colour), ST=byId(FENCE.styles,f.style), r=fenceRuns(f);
   if(id==='layout') return head('Choose your <em>layout</em>','Which sides of your property should we fence? We measure the exact line on the survey.')+`<div class="grid g2">${FENCE.layouts.map(l=>`
-    <button class="opt ${f.layout===l.id?'on':''}" data-act="set" data-k="layout" data-val="${l.id}">${tickH}<div class="th">${layoutSVG(l.id)}</div><div class="n">${l.name}</div><div class="d">${l.d}</div><div class="p">≈ ${fenceRuns({...f,layout:l.id}).ft} ft</div></button>`).join('')}</div>`;
-  if(id==='style') return head('Pick a fence <em>style</em>','From a classic picket to full privacy boards. Prices are per foot, installed.')+`<div class="grid g2">${FENCE.styles.map(s=>`
-    <button class="opt ${f.style===s.id?'on':''}" data-act="set" data-k="style" data-val="${s.id}">${tickH}<div class="th">${styleSVG(s.id,C)}</div><div class="n">${s.name}</div><div class="d">${s.d}</div><div class="p">from $${s.ft}/ft</div></button>`).join('')}</div>`;
-  if(id==='colour') return head('Colour and <em>height</em>','Painted white, satin black or natural stained wood.')+`<div class="grid g3">${FENCE.colours.map(c=>`
-    <button class="sw ${f.colour===c.id?'on':''}" data-act="set" data-k="colour" data-val="${c.id}"><span class="dot" style="${finDot(c)};background-size:cover"></span><span class="n">${c.name}</span>${c.pct?`<span class="p">+${Math.round(c.pct*100)}%</span>`:''}</button>`).join('')}</div>
+    <button class="opt ${f.layout===l.id?'on':''}" data-act="set" data-k="layout" data-val="${l.id}">${tickH}<div class="th">${layoutSVG(l.id)}</div><div class="n">${l.name}</div><div class="d">${l.d}</div><div class="p">≈ ${fmtM(fenceRuns({...f,layout:l.id}).m)}</div></button>`).join('')}</div>`;
+  if(id==='style') return head('Pick your <em>fence</em>','Prices are per metre and include posts, fixings and fitting.')+`<div class="grid g2">${FENCE.styles.map(s=>`
+    <button class="opt ${f.style===s.id?'on':''}" data-act="set" data-k="style" data-val="${s.id}">${tickH}<div class="th">${styleSVG(s.id,C)}</div><div class="n">${s.name}</div><div class="d">${s.d}</div><div class="p">$${s.r100} per metre</div></button>`).join('')}</div>
+    <p class="note">From 1000 m the rate drops: picket $92, herringbone $215, wired $63 and geometric slat $180 per metre.</p>`;
+  if(id==='colour') return head('Colour and <em>height</em>', ST.fixed ? `${ST.name} comes in one finish.` : 'Stains and paints for the boards, posts and rails.')+
+    (ST.fixed ? `<div class="summary"><div class="r"><span>Finish</span><span>${ST.fixed}</span></div></div>` : `<div class="grid g3">${FENCE.colours.map(c=>`
+    <button class="sw ${f.colour===c.id?'on':''}" data-act="set" data-k="colour" data-val="${c.id}"><span class="dot" style="${finDot(c)};background-size:cover"></span><span class="n">${c.name}</span><span class="p">${c.fin}</span></button>`).join('')}</div>`)+`
     <div class="label">Height</div><div class="chips">${FENCE.heights.map(h=>`<button class="${f.height===h.id?'on':''}" data-act="set" data-k="height" data-val="${h.id}">${h.name}</button>`).join('')}</div>
-    <p class="note">Most towns allow 3–4 ft in front yards and up to 6 ft at the back. We check local rules and HOA guidelines on the survey.</p>`;
+    <p class="note">Colour and height don’t change the price. Front fences are usually up to 1.2 m and back fences up to 1.8 m; we check local rules on the survey.</p>`;
   if(id==='extras') return head('Gates and <em>extras</em>','Matching gates, post caps and lights. Pick as many as you like.')+Object.entries(FENCE.extras).filter(([,e])=>r.front||!e.front).map(([key,e])=>tog('x:'+key,f.extras[key],e)).join('')+(r.front?'':`<p class="note">Gates sit on the front run. Choose a layout with a front fence to add them.</p>`);
   if(id==='review') return reviewHTML();
 }
@@ -781,9 +789,9 @@ function summaryRows(){
     const hw=d.lock==='none'?`${byId(DOOR.handles,d.handle).name} handle + mortise lock`:byId(DOOR.locks,d.lock).name;
     return [['Door',`${R.name}, ${d.height}″`],['Finish',byId(DOOR.finishes,d.finish).name],['Glass',byId(DOOR.glass,effGlass(d)).name],['Frame',byId(DOOR.frames,d.frame).name],
       ['Handle & lock',hw],['Name plate',d.plate?[d.number.trim()&&'No. '+d.number.trim(),d.family.trim()].filter(Boolean).join(' · ')||'Yes':'—'],['Extras',ex.join(', ')||'None'],['Frame + installation',fmt(DOOR.install*n)]];}
-  const f=S.fence,r=fenceRuns(f),ex=Object.entries(f.extras).filter(([key,v])=>v&&(r.front||!FENCE.extras[key].front)).map(([key])=>FENCE.extras[key].name);
-  return [['Layout',`${byId(FENCE.layouts,f.layout).name}, ≈ ${r.ft} ft`],['Style',byId(FENCE.styles,f.style).name],['Colour',byId(FENCE.colours,f.colour).name],
-    ['Height',byId(FENCE.heights,f.height).name],['Gates & extras',ex.join(', ')||'None']];
+  const f=S.fence,r=fenceRuns(f),ST=byId(FENCE.styles,f.style),ex=Object.entries(f.extras).filter(([key,v])=>v&&(r.front||!FENCE.extras[key].front)).map(([key])=>FENCE.extras[key].name);
+  return [['Layout',`${byId(FENCE.layouts,f.layout).name}, ≈ ${fmtM(r.m)}`],['Fence',ST.name],['Colour',ST.fixed?ST.fixed:byId(FENCE.colours,f.colour).name],
+    ['Height',byId(FENCE.heights,f.height).name],['Rate',`${fmt(fenceRate(f))} per metre`],['Fence total',fmt(Math.round(r.m*fenceRate(f)))],['Gates & extras',ex.join(', ')||'None']];
 }
 const CITIES=['New York','Los Angeles','Chicago','Houston','Dallas','Miami','Atlanta','Phoenix','Seattle','Boston','Other'];
 function reviewHTML(){
@@ -794,7 +802,7 @@ function reviewHTML(){
   else if(S.fence.snaps.length) photo=`<div class="label" style="margin-top:4px">Your snapshots</div><div class="snaps">${S.fence.snaps.map(s=>`<img alt="Fence snapshot" src="${s}">`).join('')}</div>`;
   let pc;
   if(d){const t=doorPrice();pc=`<div class="pcard"><div><div class="l">Fixed price, supplied &amp; installed</div><div class="a">${fmt(t)}</div></div><div class="m">or ${fmt(monthly(t))} a month<br>for 12 months*</div></div>`}
-  else pc=`<div class="pcard"><div><div class="l">Guide price, supplied and installed</div><div class="a">${fRange()}</div></div></div>`;
+  else pc=`<div class="pcard"><div><div class="l">Price, supplied and fitted</div><div class="a">${fRange()}</div></div></div>`;
   return head(d?'Your <em>new door</em>':'Your <em>fence</em>', d?'Check the details, then book a free measurement. Nothing to pay until we measure.':'Here’s your design. Book a free site survey and we’ll bring samples of your fence and colour.')+
   `<div class="summary">${summaryRows().map(([a,b])=>`<div class="r"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>${photo}${pc}
   <form id="leadForm" novalidate>
@@ -805,7 +813,7 @@ function reviewHTML(){
     <div class="field"><label>Best time to call</label><div class="chips sm">${['Morning','Afternoon','Evening'].map(t=>`<button type="button" class="${L.time===t?'on':''}" data-act="time" data-val="${t}">${t}</button>`).join('')}</div></div>
     <label class="consent"><input type="checkbox" id="fConsent" ${L.consent?'checked':''}> Text and email me my design and quote. We never share your details.</label>
   </form>
-  ${d?'<p class="note">*Illustrative 12-month instalment plan. Final price confirmed after a free measurement. Concept pricing — to be confirmed by Native Coast.</p>':'<p class="note">Guide price includes posts set in concrete, panels, hardware, installation and haul-away of any old fence. Concept pricing — to be confirmed by Native Coast.</p>'}`;
+  ${d?'<p class="note">*Illustrative 12-month instalment plan. Final price confirmed after a free measurement. Concept pricing — to be confirmed by Native Coast.</p>':'<p class="note">Prices include posts, fixings and fitting, charged per metre of fence. Lengths are measured on the survey; the final price follows the measured length.</p>'}`;
 }
 function miniStage(ph){return `<div class="mini-stage"><img class="bg" alt="Your house" src="${ph.src}"><div class="ov" style="left:${ph.x}%;top:${ph.y}%;width:${ph.w}%;transform:perspective(900px) rotateY(${ph.tilt}deg);filter:brightness(${ph.bright}%)"><img alt="" src="${ph.door}"></div></div>`}
 function successHTML(ref){
@@ -819,11 +827,11 @@ function successHTML(ref){
 
 function renderBar(){
   const st=P().step, n=steps().length, b=$('#bar'), d=S.product==='door';
-  if(P().done){ b.innerHTML=`<div class="price"><div class="l">${d?'Fixed price, installed':'Guide price'}</div><div class="a ${d?'':'rng'}">${d?fmt(doorPrice()):fRange()}</div></div>`; return; }
+  if(P().done){ b.innerHTML=`<div class="price"><div class="l">${d?'Fixed price, installed':'Price, fitted'}</div><div class="a">${d?fmt(doorPrice()):fRange()}</div></div>`; return; }
   if(st===0){ b.innerHTML=`<button class="btn wide" data-act="next">${d?'Design my door':'Start designing'} ${IC.next}</button>`; return; }
   const isLast = st===n;
   const priceHTML = d ? `<div class="l">Fixed price, supplied &amp; installed</div><div class="a" id="pAmt">${fmt(doorPrice())}</div><div class="m">or ${fmt(monthly(doorPrice()))}/mo · 12 months</div>`
-                      : `<div class="l">Guide price, supplied and installed</div><div class="a rng" id="pAmt">${fRange()}</div>`;
+                      : `<div class="l">Price, supplied and fitted</div><div class="a" id="pAmt">${fRange()}</div>`;
   b.innerHTML=`<div class="price">${priceHTML}</div><button class="btn-back" data-act="back" aria-label="Back">${IC.back}</button>`+
     (isLast?`<button class="btn accent" data-act="submit">${d?'Book visit':'Book free survey'}</button>`:`<button class="btn" data-act="next">Next</button>`);
 }
@@ -839,7 +847,7 @@ function renderChrome(){
 function renderTag(){
   let t;
   if(S.product==='door'){const d=S.door;t=`${byId(DOOR.ranges,d.range).name} · ${byId(DOOR.finishes,d.finish).name.toLowerCase()} · ${d.height}″${d.double?' · double':''}`}
-  else {const f=S.fence;t=`${byId(FENCE.styles,f.style).name} · ${byId(FENCE.colours,f.colour).name.toLowerCase()} · ${byId(FENCE.heights,f.height).name}`}
+  else {const f=S.fence,st=byId(FENCE.styles,f.style);t=`${st.name}${st.fixed?'':' · '+byId(FENCE.colours,f.colour).name.toLowerCase()} · ${byId(FENCE.heights,f.height).name} · ${fmt(fenceRate(f))}/m`}
   $('#vtag').textContent=t;
 }
 function renderVBar(){
@@ -1245,37 +1253,47 @@ async function init3D(){
   /* --- the fence: rebuilt on every change; parts are merged into one mesh per material --- */
   function buildFence(f){
     const g=new T.Group(), refs={eveMats:[],lights:[],glows:[]};
-    const L=byId(FENCE.layouts,f.layout), ST=f.style, C=byId(FENCE.colours,f.colour), H=byId(FENCE.heights,f.height).m, rail=ST==='rail';
-    const mat=C.wood?FM.wood(C.hex):std(C.hex,{roughness:C.id==='black'?.48:.42,metalness:rail?.45:0});
+    const L=byId(FENCE.layouts,f.layout), ST=f.style, C=byId(FENCE.colours,f.colour), H=byId(FENCE.heights,f.height).m, herr=ST==='herringbone';
+    const mat=C.wood?FM.wood(C.hex):std(C.hex,{roughness:C.id==='black'?.48:.42});
+    const steelM=std('#202123',{roughness:.45,metalness:.55}), postM=herr?steelM:mat;
+    const herrM=herr?std('#fff',{map:tex('herring',T_herring()),roughness:.7}):null;
+    const meshM=ST==='wired'?new T.MeshStandardMaterial({color:'#fff',map:tex('mesh',T_mesh()),alphaTest:.5,side:T.DoubleSide,metalness:.6,roughness:.4}):null;
     const hwM=std('#26272A',{roughness:.4,metalness:.7});
     const lampM=f.extras.lights?new T.MeshStandardMaterial({color:'#FFF4DC',emissive:new T.Color('#FFC774'),emissiveIntensity:.04,roughness:.3}):null;
     if(lampM) refs.eveMats.push([lampM,.04,2.6]);
-    const PS=rail?.07:.1, BAY=rail?2.0:2.4;
+    const PS=herr?.08:.1, BAY=2.4;
     const acc=new Map(), _m=new T.Matrix4(), _q=new T.Quaternion(), _e=new T.Euler(), _p=new T.Vector3(), _s=new T.Vector3(1,1,1);
     let RM=new T.Matrix4(); // current run: local +x runs along the fence, local +z faces the street side
     function put(m,geo,x,y,z,rx=0,ry=0,rz=0){_e.set(rx,ry,rz);_q.setFromEuler(_e);_m.compose(_p.set(x,y,z),_q,_s);geo.applyMatrix4(_m);geo.applyMatrix4(RM);
       const gn=geo.index?geo.toNonIndexed():geo;if(gn!==geo)geo.dispose();if(!acc.has(m))acc.set(m,[]);acc.get(m).push(gn)}
     const pb=(m,w,h,d,x,y,z,rx,ry,rz)=>put(m,new T.BoxGeometry(w,h,d),x,y,z,rx,ry,rz);
     const hb=(m,len,h,d,x,y,z)=>put(m,new T.BoxGeometry(h,len,d),x,y,z,0,0,Math.PI/2); // horizontal piece: wood grain runs along its length
+    const uvs=(geo,sx,sy)=>{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*sx,uv.getY(i)*sy);return geo};
+    // slats at an angle, clipped to a rectangle (for the geometric slat pattern)
+    function diag(x0,x1,y0,y1,ang,sp,th,z){const ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux,cs=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>x*nx+y*ny);
+      for(let c=Math.min(...cs)+sp/2;c<Math.max(...cs);c+=sp){let t0=-1e9,t1=1e9;const px=c*nx,py=c*ny;
+        for(const [p,u,lo,hi] of [[px,ux,x0,x1],[py,uy,y0,y1]]){if(Math.abs(u)<1e-6){if(p<lo||p>hi){t0=1;t1=0}continue}let ta=(lo-p)/u,tb=(hi-p)/u;if(ta>tb)[ta,tb]=[tb,ta];t0=Math.max(t0,ta);t1=Math.min(t1,tb)}
+        const Lg=t1-t0-th*.8;if(Lg<.05)continue;const tm=(t0+t1)/2;pb(mat,th,Lg,.022,px+tm*ux,py+tm*uy,z,0,0,ang-Math.PI/2)}}
     function infill(a,b,hh){const len=b-a,cx=(a+b)/2;if(len<.05)return;
       if(ST==='picket'){for(const y of [.22*hh,.76*hh])hb(mat,len,.08,.035,cx,y,-.04);
         const pw=.085,pitch=.155,n=Math.max(1,Math.floor((len+pitch-pw)/pitch)),x0=cx-(n-1)*pitch/2,bh=hh-.1;
         for(let i=0;i<n;i++){const x=x0+i*pitch;pb(mat,pw,bh,.022,x,.05+bh/2,0);pb(mat,pw*.707,pw*.707,.022,x,hh-.05,0,0,0,Math.PI/4)}}
-      else if(ST==='slat'){const sh=.13,gap=.02,n=Math.max(2,Math.floor((hh-.04+gap)/(sh+gap))),y0=hh-n*sh-(n-1)*gap;
-        for(let i=0;i<n;i++)hb(mat,len,sh,.022,cx,y0+sh/2+i*(sh+gap),0)}
-      else if(ST==='board'){for(const y of [.18*hh,.5*hh,.82*hh])hb(mat,len,.09,.04,cx,y,-.035);
-        const n=Math.max(1,Math.round(len/.146)),p=len/n;for(let i=0;i<n;i++)pb(mat,p-.007,hh-.08,.02,a+p*(i+.5),.05+(hh-.08)/2,0);
-        hb(mat,len,.035,.1,cx,hh-.03+.0175,-.015)}
-      else {hb(mat,len,.04,.04,cx,.1,0);hb(mat,len,.045,.045,cx,hh-.14,0);
-        const n=Math.max(1,Math.floor(len/.12)),p=len/n;for(let i=0;i<n;i++){const x=a+p*(i+.5);pb(mat,.02,hh-.13,.02,x,.06+(hh-.13)/2,0);put(mat,new T.ConeGeometry(.024,.08,4),x,hh-.03,0,0,Math.PI/4,0)}}
+      else if(herr){const ph=hh-.12;put(herrM,uvs(new T.BoxGeometry(len,ph,.03),len/1.2,ph/1.2),cx,.06+ph/2,0);
+        hb(steelM,len,.04,.05,cx,.04,0);hb(steelM,len,.04,.05,cx,hh-.04,0);for(const x of [a+.02,b-.02])pb(steelM,.04,ph,.05,x,.06+ph/2,0)}
+      else if(ST==='wired'){const mh=hh-.2;hb(mat,len,.09,.045,cx,hh-.045,0);hb(mat,len,.07,.045,cx,.1,0);
+        put(meshM,uvs(new T.PlaneGeometry(len,mh),len/.2,mh/.2),cx,.135+mh/2,-.03)}
+      else {const y0=.15,y1=hh-.04,iy0=y0+.035,iy1=y1-.035;hb(mat,len,.07,.05,cx,y0,0);hb(mat,len,.07,.05,cx,y1,0);
+        for(let y=iy0+.07;y<iy1-.03;y+=.15)hb(mat,len,.022,.018,cx,y,-.024);
+        pb(mat,.045,iy1-iy0,.04,cx,(iy0+iy1)/2,0);
+        const ang=1.05;diag(a,cx-.02,iy0,iy1,-ang,.17,.036,.012);diag(cx+.02,b,iy0,iy1,ang,.17,.036,.012)}
     }
     function leaf(a,b,hh,hingeAtA){const w=b-a;infill(a+.035,b-.035,hh);
-      for(const x of [a+.03,b-.03])pb(mat,.06,hh-.06,.05,x,.04+(hh-.06)/2,-.012);
-      if(ST==='picket'||ST==='board'){const y0=(ST==='picket'?.22:.18)*hh,y1=(ST==='picket'?.76:.82)*hh,dx=w-.14,dy=y1-y0;
+      for(const x of [a+.03,b-.03])pb(postM,.06,hh-.06,.05,x,.04+(hh-.06)/2,-.012);
+      if(ST==='picket'){const y0=.22*hh,y1=.76*hh,dx=w-.14,dy=y1-y0;
         pb(mat,.075,Math.hypot(dx,dy),.03,(a+b)/2,(y0+y1)/2,-.045,0,0,(hingeAtA?-1:1)*Math.atan2(dx,dy))}
       const hx=hingeAtA?a+.02:b-.02, lx=hingeAtA?b-.02:a+.02;
       for(const y of [.18*hh,.8*hh])pb(hwM,.08,.035,.035,hx,y,-.05);
-      pb(hwM,.035,.14,.06,lx,.62*hh,.02);
+      pb(hwM,.035,.14,.06,lx,.62*hh,.03);
     }
     function gate(a,b,two){const gp=PS+.04,l=a+gp/2+.015,r=b-gp/2-.015;
       if(!two) leaf(l,r,H,true); else {const m=(l+r)/2;leaf(l,m-.01,H,true);leaf(m+.01,r,H,false)}}
@@ -1292,15 +1310,14 @@ async function init3D(){
       for(const [a,b,k] of ops) if(k) gate(a,b,k===2);
     }
     RM=new T.Matrix4();
-    const ph0=ST==='picket'?H-.03:rail?H-.08:H+.04; let lit=0;
+    const ph0=ST==='picket'?H-.03:herr?H+.02:H+.05; let lit=0;
     for(const p of posts.values()){const s=p.gate?PS+.04:PS, ph=ph0+(p.gate?.06:0);
-      pb(mat,s,ph+.05,s,p.x,(ph-.05)/2,p.z);
-      if(lampM){const c=s+.03;pb(mat,c,.03,c,p.x,ph+.015,p.z);pb(lampM,s*.8,.08,s*.8,p.x,ph+.07,p.z);pb(mat,c+.02,.025,c+.02,p.x,ph+.1225,p.z);
+      pb(postM,s,ph+.05,s,p.x,(ph-.05)/2,p.z);
+      if(lampM){const c=s+.03;pb(postM,c,.03,c,p.x,ph+.015,p.z);pb(lampM,s*.8,.08,s*.8,p.x,ph+.07,p.z);pb(postM,c+.02,.025,c+.02,p.x,ph+.1225,p.z);
         if(p.gate&&lit<4){const pl=new T.PointLight(0xFFC27A,0,5,2);pl.position.set(p.x,ph+.35,p.z);g.add(pl);refs.lights.push([pl,0,2.2]);lit++}}
-      else if(f.extras.caps){if(rail)put(mat,new T.SphereGeometry(s*.62,14,10),p.x,ph+s*.45,p.z);
-        else{const c=s+.04;pb(mat,c,.03,c,p.x,ph+.015,p.z);put(mat,new T.ConeGeometry(c*.707,.09,4),p.x,ph+.075,p.z,0,Math.PI/4,0)}}
+      else if(f.extras.caps){const c=s+.04;pb(postM,c,.03,c,p.x,ph+.015,p.z);put(postM,new T.ConeGeometry(c*.707,.09,4),p.x,ph+.075,p.z,0,Math.PI/4,0)}
     }
-    for(const [m,list] of acc){const mesh=new T.Mesh(mergeGeometries(list,false),m);list.forEach(x=>x.dispose());if(m===lampM)mesh.userData.noShadow=true;g.add(mesh)}
+    for(const [m,list] of acc){const mesh=new T.Mesh(mergeGeometries(list,false),m);list.forEach(x=>x.dispose());if(m===lampM||m===meshM)mesh.userData.noShadow=true;g.add(mesh)}
     shadowify(g); return {g,refs};
   }
 

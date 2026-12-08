@@ -7,14 +7,14 @@ A 3D fence layout visualiser built as a white-label concept (currently branded "
 ## Features
 
 - **House in the middle, fence all around.** A procedural house sits on its plot, with a garden, path, driveway and street. You can rotate the view and reset the camera.
-- **Layout.** Full perimeter, front + sides, back + sides, or front only. The fenced length (in feet) and price follow the layout.
-- **Style.** Classic picket, horizontal slat, privacy board or spindle railing.
-- **Colour and height.** White, black or natural wood, from 3 ft to 6 ft.
+- **Layout.** Full perimeter, front + sides, back + sides, or front only. The fenced length in metres follows the layout (about 79 m for a full perimeter).
+- **Fence and price.** Picket, Herringbone, Wired and Geometric slat at Hollin Fencing's prices per metre, including posts, fixings and fitting. The rate is the 100 m rate ($105, $245, $72, $205), dropping to the 1000 m rate ($92, $215, $63, $180) from 1000 m.
+- **Colour and height.** White (painted), Black (opaque stain) or Western Red Cedar; 0.9 m to 1.8 m. Herringbone comes in one finish. Colour and height don't change the price.
 - **Gates and extras.** A walk-through gate on the path, a double driveway gate, decorative post caps and solar post lights.
 - **Day and evening lighting.** In the evening the house windows, porch lights and post lights glow.
 - **Snapshot.** Add an image of your design to the enquiry.
 - **Booking flow.** Book a free site survey with your name, mobile number, city, ZIP code and a preferred time to call.
-- **US English UI and US dollar pricing**, white-label branding set in the `BRANDS` config. The catalogue and per-foot prices are in `FENCE`, and the plot size is in `PLOT`.
+- **US English UI and US dollar pricing**, white-label branding set in the `BRANDS` config. The catalogue and per-metre prices are in `FENCE`, and the plot size is in `PLOT`.
 - **Mobile-first.** The layout is responsive and works on phones.
 
 The earlier front-door configurator is still in the code, switched off with `DOORS_ENABLED = false`.
