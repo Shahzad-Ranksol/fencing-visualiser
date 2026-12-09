@@ -1205,7 +1205,7 @@ async function init3D(){
       for(const [dx,dy,dz,r] of [[0,2.9,0,1.25],[.55,2.45,.35,.9],[-.5,2.55,-.35,.95],[.1,3.5,-.1,.8]]){const c=new T.Mesh(new T.IcosahedronGeometry(r*s,2),rp()<.5?leafM:leaf2);c.position.set(x+dx*s,dy*s,z+dz*s);g.add(c)}};
     tree(-7.6,5.6);tree(7.8,-7.8,1.1);tree(-8,-7.5,.9);tree(-2.5,-8.8,.85);tree(3,-9,.95);
     for(let x=-9.6;x<=9.6;x+=1.6) bush(x,.42,PLOT.zb+.75,.5+rp()*.15);
-    for(const [x,z,s] of [[-16,-3,1.2],[16.5,-6,1.3],[-15,-15,1.1],[15,-16,1],[-18,6,1.1],[18,4,1.2]]) tree(x,z,s);
+    for(const [x,z,s] of [[-16,-3,1.2],[16.5,-6,1.3],[-15,-15,1.1],[15,-16,1],[-18,6,1.1],[4,-20,1.2]]) tree(x,z,s);
     shadowify(g); return {g,refs};
   }
 
@@ -1288,8 +1288,8 @@ async function init3D(){
   const CAMS={
     door:{ intro:[[1.9,1.75,6.2],[0,1.4,0]], range:[[1.0,1.65,5.2],[0,1.4,0]], finish:[[-1.0,1.65,5.2],[0,1.4,0]], glass:[[.45,1.7,3.0],[0,1.55,0]],
            frame:[[1.4,1.85,6.4],[0,1.5,0]], hardware:[[.8,1.3,1.7],[.22,1.08,0]], touches:[[-1.5,1.55,3.1],[-.7,1.45,0]], review:[[1.9,1.75,6.0],[0,1.4,0]] },
-    fence:{ intro:[[3.2,5.2,21],[0,1.7,-2.5]], layout:[[3.2,5.2,21],[0,1.7,-2.5]], style:[[4.2,2.4,15.8],[.6,.9,9]], colour:[[-6.5,2.6,15.2],[-3.5,.9,9]],
-            extras:[[12.5,4.6,17.8],[4.5,.8,8]], review:[[3.2,5.2,21],[0,1.7,-2.5]] }
+    fence:{ intro:[[24,15,23],[0,.6,-1]], layout:[[24,15,23],[0,.6,-1]], style:[[4.2,2.4,15.8],[.6,.9,9]], colour:[[-6.5,2.6,15.2],[-3.5,.9,9]],
+            extras:[[12.5,4.6,17.8],[4.5,.8,8]], review:[[24,15,23],[0,.6,-1]] }
   };
   let tw=null;
   function camTo(pos,tgt,ms=1000){tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new T.Vector3(...pos),t1:new T.Vector3(...tgt),s:performance.now(),d:ms}}
