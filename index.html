@@ -453,11 +453,18 @@ const FENCE = {
     {id:'herringbone',name:'Herringbone',d:'Chevron cedar boards in a black steel frame',r100:245,r1000:215,fixed:'Mixed cedar boards in a black steel frame'},
     {id:'wired',name:'Wired',d:'Timber frame with welded wire mesh',r100:72,r1000:63},
     {id:'slat',name:'Geometric slat',d:'Diagonal slats on a raised frame',r100:205,r1000:180},
+    {id:'composite',name:'Composite panel',d:'Horizontal composite boards between square aluminium posts',r100:165,r1000:145,posts:true},
   ],
   colours:[
     {id:'white',name:'White',fin:'Painted',hex:'#F1EFEA'},
     {id:'black',name:'Black',fin:'Opaque stain',hex:'#1E1F21'},
     {id:'cedar',name:'Western Red Cedar',fin:'Natural',hex:'#A0623A',wood:true},
+    {id:'espresso',name:'Espresso',fin:'Dark brown',hex:'#4A3226',wood:true},
+  ],
+  posts:[ // post colours for the composite panel
+    {id:'black',name:'Black',fin:'Powder coated',hex:'#1E1F21'},
+    {id:'brown',name:'Brown',fin:'Powder coated',hex:'#4A3024'},
+    {id:'white',name:'White',fin:'Powder coated',hex:'#F1EFEA'},
   ],
   heights:[{id:'0.9',name:'0.9 m',m:.9},{id:'1.2',name:'1.2 m',m:1.2},{id:'1.5',name:'1.5 m',m:1.5},{id:'1.8',name:'1.8 m',m:1.8}],
   extras:{ gate:{name:'Walk-through gate',d:'Matching gate on the front path, self-closing',p:650,front:true},
@@ -474,7 +481,7 @@ const S = {
   product:'fence', device:'desktop',
   door:{ step:0, range:'mapao', height:'96', finish:'creed', glass:'solid', frame:'match', double:false, side:false, top:false,
          handle:'plaza', lock:'e50', plate:true, termite:true, number:'1428', family:'The Carters', open:false, evening:false, photo:null, done:null },
-  fence:{ step:0, layout:'full', style:'picket', colour:'white', height:'1.2',
+  fence:{ step:0, layout:'full', style:'picket', colour:'white', postColour:'black', height:'1.2',
             extras:{gate:true, drivegate:true, caps:false, lights:false}, evening:false, snaps:[], done:null },
   lead:{ name:'', phone:'', city:'New York', area:'', time:'Evening', consent:true },
 };
@@ -690,6 +697,9 @@ function styleSVG(id,c){
     for(let y=15;y<32;y+=4) b+=`<rect x="6" y="${y}" width="52" height=".8" fill="${c.id==='white'?'#DDD8CF':fl}"/>`;
     for(const [x0,dir] of [[6,1],[32,-1]]) for(let t=-24;t<30;t+=4.2) b+=`<path d="M${dir>0?x0+t:x0+26-t} 13l${dir*13} 19" stroke="${c.id==='white'?'#CFC9BE':fl}" stroke-width="1.5"/>`;
     b+=`</g><rect x="6" y="11" width="52" height="2" fill="${fl}" ${sk}/><rect x="6" y="32" width="52" height="2" fill="${fl}" ${sk}/><rect x="31.2" y="13" width="1.6" height="19" fill="${fl}" ${sk}/>`; }
+  if(id==='composite'){ pc=byId(FENCE.posts,S.fence.postColour).hex;
+    for(let y=10.5;y<35;y+=3.1) b+=`<rect x="6" y="${y}" width="52" height="2.8" fill="${fl}" ${sk}/>`;
+    b+=`<rect x="6" y="9" width="52" height="1.6" fill="${pc}"/><rect x="6" y="35.2" width="52" height="1.6" fill="${pc}"/>`; }
   const post=x=>`<rect x="${x}" y="8" width="4" height="29.5" fill="${pc}" ${sk}/>`;
   return `<svg viewBox="0 0 64 40" style="height:46px"><path d="M0 37.5H64" stroke="#CFC6B8"/>${post(2)}${b}${post(58)}</svg>`;
 }
@@ -759,10 +769,12 @@ function fenceStepHTML(id){
     <button class="opt ${f.layout===l.id?'on':''}" data-act="set" data-k="layout" data-val="${l.id}">${tickH}<div class="th">${layoutSVG(l.id)}</div><div class="n">${l.name}</div><div class="d">${l.d}</div><div class="p">≈ ${fmtM(fenceRuns({...f,layout:l.id}).m)}</div></button>`).join('')}</div>`;
   if(id==='style') return head('Pick your <em>fence</em>','Prices are per metre and include posts, fixings and fitting.')+`<div class="grid g2">${FENCE.styles.map(s=>`
     <button class="opt ${f.style===s.id?'on':''}" data-act="set" data-k="style" data-val="${s.id}">${tickH}<div class="th">${styleSVG(s.id,C)}</div><div class="n">${s.name}</div><div class="d">${s.d}</div><div class="p">$${s.r100} per metre</div></button>`).join('')}</div>
-    <p class="note">From 1000 m the rate drops: picket $92, herringbone $215, wired $63 and geometric slat $180 per metre.</p>`;
-  if(id==='colour') return head('Colour and <em>height</em>', ST.fixed ? `${ST.name} comes in one finish.` : 'Stains and paints for the boards, posts and rails.')+
+    <p class="note">From 1000 m the rate drops: picket $92, herringbone $215, wired $63, geometric slat $180 and composite panel $145 per metre.</p>`;
+  if(id==='colour') return head('Colour and <em>height</em>', ST.fixed ? `${ST.name} comes in one finish.` : ST.posts ? 'Pick the board colour, then the post colour.' : 'Stains and paints for the boards, posts and rails.')+
     (ST.fixed ? `<div class="summary"><div class="r"><span>Finish</span><span>${ST.fixed}</span></div></div>` : `<div class="grid g3">${FENCE.colours.map(c=>`
-    <button class="sw ${f.colour===c.id?'on':''}" data-act="set" data-k="colour" data-val="${c.id}"><span class="dot" style="${finDot(c)};background-size:cover"></span><span class="n">${c.name}</span><span class="p">${c.fin}</span></button>`).join('')}</div>`)+`
+    <button class="sw ${f.colour===c.id?'on':''}" data-act="set" data-k="colour" data-val="${c.id}"><span class="dot" style="${finDot(c)};background-size:cover"></span><span class="n">${c.name}</span><span class="p">${c.fin}</span></button>`).join('')}</div>`)+
+    (ST.posts ? `<div class="label">Post colour</div><div class="grid g3">${FENCE.posts.map(c=>`
+    <button class="sw ${f.postColour===c.id?'on':''}" data-act="set" data-k="postColour" data-val="${c.id}"><span class="dot" style="background:${c.hex}"></span><span class="n">${c.name}</span><span class="p">${c.fin}</span></button>`).join('')}</div>` : '')+`
     <div class="label">Height</div><div class="chips">${FENCE.heights.map(h=>`<button class="${f.height===h.id?'on':''}" data-act="set" data-k="height" data-val="${h.id}">${h.name}</button>`).join('')}</div>
     <p class="note">Colour and height don’t change the price. Front fences are usually up to 1.2 m and back fences up to 1.8 m; we check local rules on the survey.</p>`;
   if(id==='extras') return head('Gates and <em>extras</em>','Matching gates, post caps and lights. Pick as many as you like.')+Object.entries(FENCE.extras).filter(([,e])=>r.front||!e.front).map(([key,e])=>tog('x:'+key,f.extras[key],e)).join('')+(r.front?'':`<p class="note">Gates sit on the front run. Choose a layout with a front fence to add them.</p>`);
@@ -777,7 +789,7 @@ function summaryRows(){
     return [['Door',`${R.name}, ${d.height}″`],['Finish',byId(DOOR.finishes,d.finish).name],['Glass',byId(DOOR.glass,effGlass(d)).name],['Frame',byId(DOOR.frames,d.frame).name],
       ['Handle & lock',hw],['Name plate',d.plate?[d.number.trim()&&'No. '+d.number.trim(),d.family.trim()].filter(Boolean).join(' · ')||'Yes':'—'],['Extras',ex.join(', ')||'None'],['Frame + installation',fmt(DOOR.install*n)]];}
   const f=S.fence,r=fenceRuns(f),ST=byId(FENCE.styles,f.style),ex=Object.entries(f.extras).filter(([key,v])=>v&&(r.front||!FENCE.extras[key].front)).map(([key])=>FENCE.extras[key].name);
-  return [['Layout',`${byId(FENCE.layouts,f.layout).name}, ≈ ${fmtM(r.m)}`],['Fence',ST.name],['Colour',ST.fixed?ST.fixed:byId(FENCE.colours,f.colour).name],
+  return [['Layout',`${byId(FENCE.layouts,f.layout).name}, ≈ ${fmtM(r.m)}`],['Fence',ST.name],['Colour',ST.fixed?ST.fixed:ST.posts?`${byId(FENCE.colours,f.colour).name} boards, ${byId(FENCE.posts,f.postColour).name.toLowerCase()} posts`:byId(FENCE.colours,f.colour).name],
     ['Height',byId(FENCE.heights,f.height).name],['Rate',`${fmt(fenceRate(f))} per metre`],['Fence total',fmt(Math.round(r.m*fenceRate(f)))],['Gates & extras',ex.join(', ')||'None']];
 }
 const CITIES=['New York','Los Angeles','Chicago','Houston','Dallas','Miami','Atlanta','Phoenix','Seattle','Boston','Other'];
@@ -834,7 +846,7 @@ function renderChrome(){
 function renderTag(){
   let t;
   if(S.product==='door'){const d=S.door;t=`${byId(DOOR.ranges,d.range).name} · ${byId(DOOR.finishes,d.finish).name.toLowerCase()} · ${d.height}″${d.double?' · double':''}`}
-  else {const f=S.fence,st=byId(FENCE.styles,f.style);t=`${st.name}${st.fixed?'':' · '+byId(FENCE.colours,f.colour).name.toLowerCase()} · ${byId(FENCE.heights,f.height).name} · ${fmt(fenceRate(f))}/m`}
+  else {const f=S.fence,st=byId(FENCE.styles,f.style);t=`${st.name}${st.fixed?'':' · '+byId(FENCE.colours,f.colour).name.toLowerCase()}${st.posts?' · '+byId(FENCE.posts,f.postColour).name.toLowerCase()+' posts':''} · ${byId(FENCE.heights,f.height).name} · ${fmt(fenceRate(f))}/m`}
   $('#vtag').textContent=t;
 }
 function renderVBar(){
@@ -1133,52 +1145,71 @@ async function init3D(){
     const flat=(x0,x1,z0,z1,mat,y)=>{const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),mat);m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y,(z0+z1)/2);g.add(m);return m};
     const ZF=PLOT.zf, hf=HZ+HD/2, dc=PLOT.drive.c, dw=PLOT.drive.w;
     const lawn=new T.Mesh(new T.CircleGeometry(90,64),FM.grass(60,60));lawn.rotation.x=-Math.PI/2;g.add(lawn);
-    flat(-.65,.65,hf+1,ZF+.5,FM.pave(1.3/1.2,(ZF-.5-hf)/1.2),.03);
+    flat(-.65,.65,hf+1.2,ZF+.5,FM.pave(1.3/1.2,(ZF-.7-hf)/1.2),.03);
     flat(dc-dw/2,dc+dw/2,HZ-2,ZF+2.45,FM.conc(dw/1.5,(ZF+4.45-HZ)/1.5),.035);
     flat(-60,60,ZF+.5,ZF+2.3,FM.conc(120/1.8,1),.02);
     const curbM=std('#C9C5BD',{roughness:.85});
     for(const [a,b] of subtractR([-60,60],[[dc-dw/2,dc+dw/2]])) box(b-a,.14,.18,curbM,(a+b)/2,.07,ZF+2.39,g);
     flat(-60,60,ZF+2.48,ZF+10,std('#55575B',{roughness:.95}),.02);
     const lineM=std('#E9E4D6',{roughness:.7}); for(let x=-58;x<60;x+=4) flat(x,x+2,ZF+6.18,ZF+6.32,lineM,.03);
-    /* walls, plinth and bands */
-    const wallM=FM.plaster(), stoneM=FM.stone(), trimM=std('#F4F1EA',{roughness:.6}), darkM=std('#2B2D31',{roughness:.5,metalness:.25});
-    const top=HB+HF*2;
-    box(HW+.24,HB,HD+.24,stoneM,0,HB/2,HZ,g);
-    box(HW,HF*2,HD,wallM,0,HB+HF,HZ,g);
-    box(HW+.1,.14,HD+.1,trimM,0,HB+HF,HZ,g);
-    box(HW+.16,.18,HD+.16,trimM,0,top+.09,HZ,g);
-    /* gable roof, ridge along x */
-    const RH=2.3, yb=top+.18;
-    const sh=new T.Shape();sh.moveTo(-HD/2,0);sh.lineTo(HD/2,0);sh.lineTo(0,RH);sh.closePath();
-    const gab=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:HW,bevelEnabled:false}),wallM);gab.rotation.y=Math.PI/2;gab.position.set(-HW/2,yb,HZ);g.add(gab);
-    const a=Math.atan2(RH,HD/2), run=HD/2+.5, Lr=run/Math.cos(a), roofW=HW+.8, roofM=FM.roof(roofW/1.6,Lr/1.1);
-    for(const s of [1,-1]){const r=box(roofW,.14,Lr,roofM,0,yb+RH-run*Math.tan(a)/2+.08,HZ+s*run/2,g);r.rotation.x=s*a}
-    box(roofW,.12,.26,darkM,0,yb+RH+.1,HZ,g);
-    box(.7,1.6,.7,stoneM,2.8,yb+RH*.66+.3,HZ-1.2,g);
-    /* windows on all four faces (local +z is outwards) */
-    const glassM=new T.MeshStandardMaterial({color:'#56656E',roughness:.06,metalness:.4,emissive:new T.Color('#FFC67E'),emissiveIntensity:0});refs.eveMats.push([glassM,0,1.1]);
-    const faces=[[0,HZ+HD/2,0],[HW/2,HZ,Math.PI/2],[0,HZ-HD/2,Math.PI],[-HW/2,HZ,-Math.PI/2]].map(([x,z,r])=>{const fg=new T.Group();fg.position.set(x,0,z);fg.rotation.y=r;g.add(fg);return fg});
-    function win(fg,u,y,w,h){box(w+.18,h+.18,.05,trimM,u,y,.025,fg);const gl=new T.Mesh(new T.PlaneGeometry(w,h),glassM);gl.position.set(u,y,.052);gl.userData.noShadow=true;fg.add(gl);
-      box(.05,h,.03,trimM,u,y,.065,fg);box(w,.05,.03,trimM,u,y+h*.15,.065,fg);box(w+.34,.06,.16,trimM,u,y-h/2-.12,.08,fg)}
-    const g1=HB+1.5, g2=HB+HF+1.45;
-    win(faces[0],-3.2,g1,1.8,1.5);win(faces[0],3.2,g1,1.8,1.5);for(const u of [-3.2,0,3.2])win(faces[0],u,g2,1.4,1.3);
-    for(const i of [1,3])for(const u of [-1.6,1.6]){win(faces[i],u,g1,1.2,1.3);win(faces[i],u,g2,1.2,1.3)}
-    for(const u of [-3,0,3]){win(faces[2],u,g1,1.5,1.4);win(faces[2],u,g2,1.4,1.3)}
-    /* front door, canopy, step and wall lights */
-    const fd=faces[0], doorM=FM.wood('#5A3B26');
-    box(1.3,2.45,.06,trimM,0,HB+1.2,.03,fd); box(1.08,2.25,.06,doorM,0,HB+1.13,.07,fd);
-    for(const y of [HB+.6,HB+1.55]) box(.7,.62,.02,doorM,0,y,.105,fd);
-    box(.04,.3,.04,darkM,.4,HB+1.1,.12,fd);
-    box(2.4,.12,1.2,trimM,0,HB+2.65,.6,fd); for(const s of [-1,1]) box(.1,.1,1.1,trimM,s*1.05,HB+2.55,.55,fd);
-    box(2.2,HB,1.0,stoneM,0,HB/2,.5,fd);
-    for(const s of [-1,1]){const lm=new T.MeshStandardMaterial({color:'#FFF2D6',emissive:new T.Color('#FFC774'),emissiveIntensity:.05});const lb=box(.14,.24,.1,lm,s*.92,HB+2.05,.08,fd);lb.userData.noShadow=true;refs.eveMats.push([lm,.05,2.4]);
-      const pl=new T.PointLight(0xFFC27A,0,7,2);pl.position.set(s*.92,HB+2.0,.5);fd.add(pl);refs.lights.push([pl,0,4])}
-    /* shrubs and trees */
-    const leafM=new T.MeshStandardMaterial({color:'#4F7A3A',roughness:.85,flatShading:true}), leaf2=new T.MeshStandardMaterial({color:'#3E6A33',roughness:.85,flatShading:true}), barkM=std('#5A4433',{roughness:.9}), rp=rng(17);
-    for(const u of [-4.4,-3.4,-2.2,2.2,3.4,4.4]){const b=new T.Mesh(new T.IcosahedronGeometry(.42+rp()*.18,1),rp()<.5?leafM:leaf2);b.position.set(u,.35,hf+.55);b.scale.y=.8;g.add(b)}
-    const tree=(x,z,s=1)=>{const t=cyl(.12*s,.17*s,2.4*s,barkM,10);t.position.set(x,1.2*s,z);g.add(t);
-      for(const [dx,dy,dz,r] of [[0,3.1,0,1.5],[.6,2.6,.3,1.1],[-.5,2.7,-.4,1.15]]){const c=new T.Mesh(new T.IcosahedronGeometry(r*s,1),rp()<.5?leafM:leaf2);c.position.set(x+dx*s,dy*s,z+dz*s);g.add(c)}};
-    tree(-7.6,5.6);tree(7.8,-7.8,1.1);tree(-8,-7.5,.9);
+    /* modern flat-roof home: a cedar-clad block and a white rendered block under dark roof slabs */
+    const wallM=FM.plaster(), stoneM=FM.stone(), cedarM=FM.wood('#A0623A'), deckM=FM.wood('#6E4A34'),
+      darkM=std('#26272A',{roughness:.6,metalness:.15}), frameM=std('#1B1C1E',{roughness:.4,metalness:.5}), potM=std('#3A3C40',{roughness:.8});
+    const glassM=new T.MeshStandardMaterial({color:'#5D6E78',roughness:.05,metalness:.5,emissive:new T.Color('#FFC67E'),emissiveIntensity:0});refs.eveMats.push([glassM,0,1.1]);
+    const PB=.18, XJ=1.0, x0=-HW/2, x1=HW/2, hA=3.3, hB=2.95, hb0=HZ-HD/2; // plinth, junction of the two blocks, block heights
+    box(HW+.1,PB,HD+.1,stoneM,0,PB/2,HZ,g);
+    box(XJ-x0,hA,HD,darkM,(x0+XJ)/2,PB+hA/2,HZ,g);
+    box(x1-XJ,hB,HD,wallM,(XJ+x1)/2,PB+hB/2,HZ,g);
+    /* vertical cedar boards on the front, back and left of the clad block (merged) */
+    const bd=[], BW=.13, BP=.145, _mx=new T.Matrix4();
+    const board=(w,h,d,x,y,z,ry=0)=>{const b=new T.BoxGeometry(w,h,d);_mx.makeRotationY(ry).setPosition(x,y,z);b.applyMatrix4(_mx);bd.push(b)};
+    for(let x=x0+BP/2;x<XJ;x+=BP){board(BW,hA,.022,x,PB+hA/2,hf+.011);board(BW,hA,.022,x,PB+hA/2,hb0-.011)}
+    for(let z=hb0+BP/2;z<hf;z+=BP) board(BW,hA,.022,x0-.011,PB+hA/2,z,Math.PI/2);
+    g.add(new T.Mesh(mergeGeometries(bd,false),cedarM)); bd.forEach(b=>b.dispose());
+    /* dark roof slabs with an overhang */
+    box(XJ-x0+.6,.26,HD+.6,darkM,(x0+XJ)/2,PB+hA+.13,HZ,g);
+    box(x1-XJ+.3,.24,HD+.6,darkM,(XJ+x1)/2+.15,PB+hB+.12,HZ,g);
+    /* glazing: black frames, local +z is outwards on each face */
+    const face=(x,z,r)=>{const fg=new T.Group();fg.position.set(x,0,z);fg.rotation.y=r;g.add(fg);return fg};
+    const F={front:face(0,hf,0),back:face(0,hb0,Math.PI),left:face(x0,HZ,-Math.PI/2),right:face(x1,HZ,Math.PI/2)};
+    function glaze(fg,u,y0,w,h,n=1){const yc=y0+h/2,t=.06,gl=new T.Mesh(new T.PlaneGeometry(w,h),glassM);gl.position.set(u,yc,.045);gl.userData.noShadow=true;fg.add(gl);
+      box(w+2*t,t,.09,frameM,u,y0+h+t/2,.045,fg);box(w+2*t,t,.09,frameM,u,y0-t/2,.045,fg);
+      for(let i=0;i<=n;i++)box(t,h,.09,frameM,u-w/2+i*w/n,yc,.045,fg)}
+    const gy=PB+.02;
+    glaze(F.front,(XJ+x1)/2,gy,x1-XJ-.6,2.45,4);          // sliding doors onto the deck
+    glaze(F.front,-3.1,gy+.5,1.7,2.1,2);                   // tall window in the cedar block
+    glaze(F.back,-(XJ+x1)/2,gy,x1-XJ-.6,2.45,3);           // back: wide glass doors
+    glaze(F.back,2.6,gy+.9,2.2,1.4,2);
+    glaze(F.left,0,gy+1.6,3.2,.75,3);                      // high strip window
+    glaze(F.right,-.6,gy+.9,2.4,1.3,2);
+    /* front door: black pivot door with a long bar handle, a landing and wall lights */
+    box(1.16,2.46,.1,frameM,0,gy+1.23,hf+.05,g); box(1.04,2.36,.06,darkM,0,gy+1.2,hf+.11,g);
+    box(.04,1.3,.04,std('#B9BDC1',{roughness:.25,metalness:.9}),.38,gy+1.15,hf+.17,g);
+    box(1.9,.12,1.2,stoneM,0,.06,hf+.6,g);
+    for(const s of [-1,1]){const lm=new T.MeshStandardMaterial({color:'#FFF2D6',emissive:new T.Color('#FFC774'),emissiveIntensity:.05});const lb=box(.08,.3,.08,lm,s*.85,gy+2.0,hf+.06,g);lb.userData.noShadow=true;refs.eveMats.push([lm,.05,2.4]);
+      const pl=new T.PointLight(0xFFC27A,0,7,2);pl.position.set(s*.85,gy+2.0,hf+.6);g.add(pl);refs.lights.push([pl,0,4])}
+    /* soffit downlights along the front overhang */
+    for(const [x,h] of [[-4.2,hA],[-2,hA],[1.8,hB],[3.4,hB],[4.6,hB]]){const lm=new T.MeshStandardMaterial({color:'#FFF6E2',emissive:new T.Color('#FFD08A'),emissiveIntensity:.03});
+      const d=cyl(.06,.06,.02,lm,16);d.position.set(x,PB+h-.005,hf+.18);d.userData.noShadow=true;g.add(d);refs.eveMats.push([lm,.03,3])}
+    /* deck in front of the glass doors (merged boards) */
+    const dx0=XJ+.15, dx1=x1+.1, dz1=hf+1.9;
+    box(dx1-dx0,.12,dz1-hf,darkM,(dx0+dx1)/2,.06,(hf+dz1)/2,g);
+    for(let z=hf+.08;z<dz1;z+=.15){const b=new T.BoxGeometry(.03,dx1-dx0,.135);_mx.makeRotationZ(Math.PI/2).setPosition((dx0+dx1)/2,.135,z);b.applyMatrix4(_mx);
+      const m=new T.Mesh(b,deckM);g.add(m)}
+    /* planters with round bushes, as in a styled garden */
+    const leafM=new T.MeshStandardMaterial({color:'#5E9A3C',roughness:.85,flatShading:true}), leaf2=new T.MeshStandardMaterial({color:'#4C8A33',roughness:.85,flatShading:true}), barkM=std('#5A4433',{roughness:.9}), rp=rng(17);
+    const bush=(x,y,z,r)=>{const b=new T.Mesh(new T.IcosahedronGeometry(r,2),rp()<.5?leafM:leaf2);b.position.set(x,y,z);b.scale.y=.9;g.add(b);return b};
+    const planter=(x,z)=>{box(.56,.5,.56,potM,x,.25+(x>XJ&&z<dz1?.12:0),z,g);bush(x,.78+(x>XJ&&z<dz1?.12:0),z,.36)};
+    planter(dx0+.35,dz1-.35); planter(dx1-.35,dz1-.35); planter(-1.25,hf+.5);
+    for(const u of [-4.6,-3.9,-3.2,-2.5,-1.8]) bush(u,.3,hf+.45,.36+rp()*.12);
+    /* stepping stones round the left side into the back garden */
+    const stoneDisc=std('#C9C2B4',{roughness:.9});
+    for(let i=0;i<8;i++){const d=cyl(.32,.34,.04,stoneDisc,20);d.position.set(-6.3+Math.sin(i*.7)*.35,.02,hf+.6-i*1.05);d.receiveShadow=true;g.add(d)}
+    /* round lollipop trees and a hedge line of round shrubs inside the back fence */
+    const tree=(x,z,s=1)=>{const t=cyl(.1*s,.14*s,2.2*s,barkM,10);t.position.set(x,1.1*s,z);g.add(t);
+      for(const [dx,dy,dz,r] of [[0,2.9,0,1.25],[.55,2.45,.35,.9],[-.5,2.55,-.35,.95],[.1,3.5,-.1,.8]]){const c=new T.Mesh(new T.IcosahedronGeometry(r*s,2),rp()<.5?leafM:leaf2);c.position.set(x+dx*s,dy*s,z+dz*s);g.add(c)}};
+    tree(-7.6,5.6);tree(7.8,-7.8,1.1);tree(-8,-7.5,.9);tree(-2.5,-8.8,.85);tree(3,-9,.95);
+    for(let x=-9.6;x<=9.6;x+=1.6) bush(x,.42,PLOT.zb+.75,.5+rp()*.15);
     for(const [x,z,s] of [[-16,-3,1.2],[16.5,-6,1.3],[-15,-15,1.1],[15,-16,1],[-18,6,1.1],[18,4,1.2]]) tree(x,z,s);
     shadowify(g); return {g,refs};
   }
@@ -1188,13 +1219,14 @@ async function init3D(){
     const g=new T.Group(), refs={eveMats:[],lights:[],glows:[]};
     const L=byId(FENCE.layouts,f.layout), ST=f.style, C=byId(FENCE.colours,f.colour), H=byId(FENCE.heights,f.height).m, herr=ST==='herringbone';
     const mat=C.wood?FM.wood(C.hex):std(C.hex,{roughness:C.id==='black'?.48:.42});
-    const steelM=std('#202123',{roughness:.45,metalness:.55}), postM=herr?steelM:mat;
+    const comp=ST==='composite', PCo=byId(FENCE.posts,f.postColour);
+    const steelM=std('#202123',{roughness:.45,metalness:.55}), postM=herr?steelM:comp?std(PCo.hex,{roughness:.5,metalness:.15}):mat;
     const herrM=herr?std('#fff',{map:tex('herring',T_herring()),roughness:.7}):null;
     const meshM=ST==='wired'?new T.MeshStandardMaterial({color:'#fff',map:tex('mesh',T_mesh()),alphaTest:.5,side:T.DoubleSide,metalness:.6,roughness:.4}):null;
     const hwM=std('#26272A',{roughness:.4,metalness:.7});
     const lampM=f.extras.lights?new T.MeshStandardMaterial({color:'#FFF4DC',emissive:new T.Color('#FFC774'),emissiveIntensity:.04,roughness:.3}):null;
     if(lampM) refs.eveMats.push([lampM,.04,2.6]);
-    const PS=herr?.08:.1, BAY=2.4;
+    const PS=herr?.08:comp?.11:.1, BAY=2.4;
     const acc=new Map(), _m=new T.Matrix4(), _q=new T.Quaternion(), _e=new T.Euler(), _p=new T.Vector3(), _s=new T.Vector3(1,1,1);
     let RM=new T.Matrix4(); // current run: local +x runs along the fence, local +z faces the street side
     function put(m,geo,x,y,z,rx=0,ry=0,rz=0){_e.set(rx,ry,rz);_q.setFromEuler(_e);_m.compose(_p.set(x,y,z),_q,_s);geo.applyMatrix4(_m);geo.applyMatrix4(RM);
@@ -1215,6 +1247,9 @@ async function init3D(){
         hb(steelM,len,.04,.05,cx,.04,0);hb(steelM,len,.04,.05,cx,hh-.04,0);for(const x of [a+.02,b-.02])pb(steelM,.04,ph,.05,x,.06+ph/2,0)}
       else if(ST==='wired'){const mh=hh-.2;hb(mat,len,.09,.045,cx,hh-.045,0);hb(mat,len,.07,.045,cx,.1,0);
         put(meshM,uvs(new T.PlaneGeometry(len,mh),len/.2,mh/.2),cx,.135+mh/2,-.03)}
+      else if(comp){hb(postM,len,.05,.06,cx,.075,0);hb(postM,len,.05,.06,cx,hh-.025,0);
+        const g0=.1,g1=hh-.05,gap=.008,n=Math.max(2,Math.round((g1-g0+gap)/(.14+gap))),bh=(g1-g0-(n-1)*gap)/n;
+        for(let i=0;i<n;i++)hb(mat,len,bh,.022,cx,g0+bh/2+i*(bh+gap),0)}
       else {const y0=.15,y1=hh-.04,iy0=y0+.035,iy1=y1-.035;hb(mat,len,.07,.05,cx,y0,0);hb(mat,len,.07,.05,cx,y1,0);
         for(let y=iy0+.07;y<iy1-.03;y+=.15)hb(mat,len,.022,.018,cx,y,-.024);
         pb(mat,.045,iy1-iy0,.04,cx,(iy0+iy1)/2,0);
@@ -1243,7 +1278,7 @@ async function init3D(){
       for(const [a,b,k] of ops) if(k) gate(a,b,k===2);
     }
     RM=new T.Matrix4();
-    const ph0=ST==='picket'?H-.03:herr?H+.02:H+.05; let lit=0;
+    const ph0=ST==='picket'?H-.03:herr||comp?H+.02:H+.05; let lit=0;
     for(const p of posts.values()){const s=p.gate?PS+.04:PS, ph=ph0+(p.gate?.06:0);
       pb(postM,s,ph+.05,s,p.x,(ph-.05)/2,p.z);
       if(lampM){const c=s+.03;pb(postM,c,.03,c,p.x,ph+.015,p.z);pb(lampM,s*.8,.08,s*.8,p.x,ph+.07,p.z);pb(postM,c+.02,.025,c+.02,p.x,ph+.1225,p.z);
@@ -1277,7 +1312,7 @@ async function init3D(){
     const p=S.product;
     if(p==='door'){const d=S.door,s=JSON.stringify([d.range,d.height,d.finish,d.glass,d.frame,d.double,d.side,d.top,d.handle,d.lock,d.plate,d.number,d.family]);
       if(force||s!==sig.door){sig.door=s;const prevOpen=Math.abs(DS.refs?.hinges?.[0]?.[0].rotation.y||0);if(DS.root){DS.scene.remove(DS.root);disposeTree(DS.root)}const {g,refs}=buildDoor(d);DS.root=g;DS.refs=refs;DS.scene.add(g);for(const [h,sg] of refs.hinges)h.rotation.y=prevOpen*sg;}}
-    else {const f=S.fence,s=JSON.stringify([f.layout,f.style,f.colour,f.height,f.extras]);
+    else {const f=S.fence,s=JSON.stringify([f.layout,f.style,f.colour,f.postColour,f.height,f.extras]);
       if(!FS.house){FS.house=buildHouse();FS.scene.add(FS.house.g)}
       if(force||s!==sig.fence){sig.fence=s;if(FS.root){FS.scene.remove(FS.root);disposeTree(FS.root)}const {g,refs}=buildFence(f);
         for(const k of ['eveMats','lights','glows']) refs[k].push(...FS.house.refs[k]);FS.root=g;FS.refs=refs;FS.scene.add(g);FS._applied=false}}

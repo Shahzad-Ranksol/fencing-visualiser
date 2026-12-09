@@ -6,10 +6,10 @@ A 3D fence layout visualiser built as a white-label concept (currently branded "
 
 ## Features
 
-- **House in the middle, fence all around.** A procedural house sits on its plot, with a garden, path, driveway and street. You can rotate the view and reset the camera.
+- **House in the middle, fence all around.** A modern flat-roof home (a cedar-clad block and a white rendered block, glass doors, a deck, planters and round trees) sits on its plot, with a garden, path, driveway and street. You can rotate the view and reset the camera.
 - **Layout.** Full perimeter, front + sides, back + sides, or front only. The fenced length in metres follows the layout (about 79 m for a full perimeter).
-- **Fence and price.** Picket, Herringbone, Wired and Geometric slat at Hollin Fencing's prices per metre, including posts, fixings and fitting. The rate is the 100 m rate ($105, $245, $72, $205), dropping to the 1000 m rate ($92, $215, $63, $180) from 1000 m.
-- **Colour and height.** White (painted), Black (opaque stain) or Western Red Cedar; 0.9 m to 1.8 m. Herringbone comes in one finish. Colour and height don't change the price.
+- **Fence and price.** Picket, Herringbone, Wired and Geometric slat at Hollin Fencing's prices per metre, plus Composite panel (horizontal boards between square aluminium posts) at a placeholder price, all including posts, fixings and fitting. The rate is the 100 m rate ($105, $245, $72, $205, $165), dropping to the 1000 m rate ($92, $215, $63, $180, $145) from 1000 m.
+- **Colour and height.** White (painted), Black (opaque stain), Western Red Cedar or Espresso; 0.9 m to 1.8 m. Composite panel also has a post colour: black, brown or white. Herringbone comes in one finish. Colour and height don't change the price.
 - **Gates and extras.** A walk-through gate on the path, a double driveway gate, decorative post caps and solar post lights.
 - **Day and evening lighting.** In the evening the house windows, porch lights and post lights glow.
 - **Snapshot.** Add an image of your design to the enquiry.
