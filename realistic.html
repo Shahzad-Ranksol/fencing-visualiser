@@ -865,9 +865,9 @@ function renderTag(){
 function renderVBar(){
   const v=$('#vbar');
   if(S.product==='door'){const d=S.door;
-    v.innerHTML=`<button class="chip ${d.open?'on':''}" data-act="open">${IC.door}${d.open?'Close':'Open'}</button><button class="chip ${d.evening?'on':''}" data-act="eve">${d.evening?IC.sun:IC.moon}${d.evening?'Daytime':'Evening'}</button><button class="chip accent ${d.photo?'done':''}" data-act="photo">${d.photo?IC.tick:IC.cam}On my house</button>${PR_CHIP}`;
+    v.innerHTML=`<button class="chip ${d.open?'on':''}" data-act="open">${IC.door}${d.open?'Close':'Open'}</button><button class="chip ${d.evening?'on':''}" data-act="eve">${d.evening?IC.sun:IC.moon}${d.evening?'Daytime':'Evening'}</button><button class="chip accent ${d.photo?'done':''}" data-act="photo">${d.photo?IC.tick:IC.cam}On my house</button>`;
   } else {const k=S.fence;
-    v.innerHTML=`<button class="chip ${k.evening?'on':''}" data-act="eve">${k.evening?IC.sun:IC.moon}${k.evening?'Daytime':'Evening'}</button><button class="chip" data-act="resetcam" aria-label="Reset view">${IC.reset}View</button><button class="chip accent" data-act="snap">${IC.cam}Snapshot</button>${PR_CHIP}`;
+    v.innerHTML=`<button class="chip ${k.evening?'on':''}" data-act="eve">${k.evening?IC.sun:IC.moon}${k.evening?'Daytime':'Evening'}</button><button class="chip" data-act="resetcam" aria-label="Reset view">${IC.reset}View</button><button class="chip accent" data-act="snap">${IC.cam}Snapshot</button>`;
   }
 }
 const PR_CHIP=`<button class="chip" data-act="prender" aria-label="Render a photo-realistic image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="lg">Photo render</span><span class="sm">Render</span></button>`;
@@ -1213,20 +1213,19 @@ async function init3D(){
     const ZF=PLOT.zf, hf=HZ+HD/2, dc=PLOT.drive.c, dw=PLOT.drive.w;
     const lawn=new T.Mesh(new T.CircleGeometry(90,64),FM.grass(60,60));lawn.rotation.x=-Math.PI/2;g.add(lawn);
     flat(-.65,.65,hf+1.2,ZF+.5,FM.pave(1.3/1.2,(ZF-.7-hf)/1.2),.03);
-    flat(dc-dw/2,dc+dw/2,HZ-2,ZF+.8,FM.conc(dw/1.5,(ZF+2.8-HZ)/1.5),.035); // driveway up to the gates, no street
-    /* modern flat-roof home: a cedar-clad block and a white rendered block under dark roof slabs */
-    const wallM=FM.plaster(), stoneM=FM.stone(), cedarM=FM.wood('#A0623A'), deckM=FM.wood('#6E4A34'),
+    /* modern flat-roof home: two cedar-clad blocks under dark roof slabs */
+    const stoneM=FM.stone(), cedarM=FM.wood('#A0623A'), deckM=FM.wood('#6E4A34'),
       darkM=std('#26272A',{roughness:.6,metalness:.15}), frameM=std('#1B1C1E',{roughness:.4,metalness:.5}), potM=std('#3A3C40',{roughness:.8});
     const glassM=new T.MeshStandardMaterial({color:'#5D6E78',roughness:.05,metalness:.5,emissive:new T.Color('#FFC67E'),emissiveIntensity:0});refs.eveMats.push([glassM,0,1.1]);
     const PB=.18, XJ=1.0, x0=-HW/2, x1=HW/2, hA=3.3, hB=2.95, hb0=HZ-HD/2; // plinth, junction of the two blocks, block heights
     box(HW+.1,PB,HD+.1,stoneM,0,PB/2,HZ,g);
     box(XJ-x0,hA,HD,darkM,(x0+XJ)/2,PB+hA/2,HZ,g);
-    box(x1-XJ,hB,HD,wallM,(XJ+x1)/2,PB+hB/2,HZ,g);
-    /* vertical cedar boards on the front, back and left of the clad block (merged) */
+    box(x1-XJ,hB,HD,darkM,(XJ+x1)/2,PB+hB/2,HZ,g);
+    /* vertical cedar boards on every wall of both blocks (merged) */
     const bd=[], BW=.13, BP=.145, _mx=new T.Matrix4();
     const board=(w,h,d,x,y,z,ry=0)=>{const b=new T.BoxGeometry(w,h,d);_mx.makeRotationY(ry).setPosition(x,y,z);b.applyMatrix4(_mx);bd.push(b)};
-    for(let x=x0+BP/2;x<XJ;x+=BP){board(BW,hA,.022,x,PB+hA/2,hf+.011);board(BW,hA,.022,x,PB+hA/2,hb0-.011)}
-    for(let z=hb0+BP/2;z<hf;z+=BP) board(BW,hA,.022,x0-.011,PB+hA/2,z,Math.PI/2);
+    for(let x=x0+BP/2;x<x1;x+=BP){const h=x<XJ?hA:hB;board(BW,h,.022,x,PB+h/2,hf+.011);board(BW,h,.022,x,PB+h/2,hb0-.011)}
+    for(let z=hb0+BP/2;z<hf;z+=BP){board(BW,hA,.022,x0-.011,PB+hA/2,z,Math.PI/2);board(BW,hB,.022,x1+.011,PB+hB/2,z,Math.PI/2)}
     g.add(new T.Mesh(mergeGeometries(bd,false),cedarM)); bd.forEach(b=>b.dispose());
     /* dark roof slabs with an overhang */
     box(XJ-x0+.6,.26,HD+.6,darkM,(x0+XJ)/2,PB+hA+.13,HZ,g);
