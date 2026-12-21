@@ -453,13 +453,14 @@ const FENCE = {
     {id:'herringbone',name:'Herringbone',d:'Chevron cedar boards in a black steel frame',r100:245,r1000:215,fixed:'Mixed cedar boards in a black steel frame'},
     {id:'wired',name:'Wired',d:'Timber frame with welded wire mesh',r100:72,r1000:63},
     {id:'slat',name:'Geometric slat',d:'Diagonal slats on a raised frame',r100:205,r1000:180},
-    {id:'vboard',name:'Vertical board',d:'Grooved vertical boards with a capping rail and plinth',r100:185,r1000:160},
+    {id:'vboard',name:'Vertical board',d:'Rustic vertical planks framed by wide top and bottom rails',r100:185,r1000:160},
     {id:'composite',name:'Composite panel',d:'Horizontal composite boards between square aluminium posts',r100:165,r1000:145,posts:true},
   ],
   colours:[
     {id:'white',name:'White',fin:'Painted',hex:'#F1EFEA'},
     {id:'black',name:'Black',fin:'Opaque stain',hex:'#1E1F21'},
     {id:'cedar',name:'Western Red Cedar',fin:'Natural',hex:'#A0623A',wood:true},
+    {id:'rustic',name:'Rustic pine',fin:'Weathered',hex:'#B07A48',wood:true},
     {id:'espresso',name:'Espresso',fin:'Dark brown',hex:'#4A3226',wood:true},
   ],
   posts:[ // post colours for the composite panel
@@ -683,6 +684,7 @@ function layoutSVG(id){
   if(on('front')) i+=`<path d="M5 35H19M21 35H28.5M33.4 35H35" ${st}/>`;
   return `<svg viewBox="0 0 40 40" style="height:46px;color:#3A3833"><rect x="5" y="5" width="30" height="30" fill="#EDF0E4" stroke="#CFC6B8" stroke-dasharray="2 2"/><path d="M20 24.5V35" stroke="#D6CEBF" stroke-width="2"/><path d="M30.9 17.8V35" stroke="#D6CEBF" stroke-width="4.8"/><rect x="13.2" y="14" width="13.6" height="10.5" rx="1" fill="#BDB3A3"/>${i}</svg>`;
 }
+function shadeHex(h,k){const n=parseInt(h.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return '#'+c(n>>16)+c(n>>8&255)+c(n&255)}
 function styleSVG(id,c){
   const fl=c.hex, sk=`stroke="${c.id==='white'?'rgba(0,0,0,.3)':'rgba(0,0,0,.15)'}" stroke-width=".6"`; let b='', pc=fl;
   if(id==='picket'){ b+=`<rect x="6" y="15" width="52" height="2.6" fill="${fl}" ${sk}/><rect x="6" y="29" width="52" height="2.6" fill="${fl}" ${sk}/>`;
@@ -698,8 +700,9 @@ function styleSVG(id,c){
     for(let y=15;y<32;y+=4) b+=`<rect x="6" y="${y}" width="52" height=".8" fill="${c.id==='white'?'#DDD8CF':fl}"/>`;
     for(const [x0,dir] of [[6,1],[32,-1]]) for(let t=-24;t<30;t+=4.2) b+=`<path d="M${dir>0?x0+t:x0+26-t} 13l${dir*13} 19" stroke="${c.id==='white'?'#CFC9BE':fl}" stroke-width="1.5"/>`;
     b+=`</g><rect x="6" y="11" width="52" height="2" fill="${fl}" ${sk}/><rect x="6" y="32" width="52" height="2" fill="${fl}" ${sk}/><rect x="31.2" y="13" width="1.6" height="19" fill="${fl}" ${sk}/>`; }
-  if(id==='vboard'){ for(let x=6;x<58;x+=3.7) b+=`<rect x="${x}" y="11.5" width="3.3" height="21.5" fill="${fl}" ${sk}/>`;
-    b+=`<rect x="5" y="8.5" width="54" height="3" fill="${fl}" ${sk}/><rect x="6" y="33" width="52" height="4" fill="${fl}" ${sk}/>`; }
+  if(id==='vboard'){ const tn=[.82,1,.9,1.12,.95,1.06,.86,1.15,1,.9,1.08,.84,1.02,1.1]; b+=`<rect x="6" y="14" width="52" height="17" fill="#2A1C12"/>`;
+    for(let k=0,x=6;x<57.5;x+=3.25,k++){const col=c.wood?shadeHex(fl,tn[k%tn.length]):fl; b+=`<rect x="${x}" y="14" width="2.8" height="17" fill="${col}"/>`}
+    b+=`<rect x="6" y="9" width="52" height="4.2" fill="${fl}" ${sk}/><rect x="6" y="13" width="52" height="1.2" fill="${fl}" ${sk}/><rect x="6" y="31" width="52" height="1.2" fill="${fl}" ${sk}/><rect x="6" y="32.2" width="52" height="4.6" fill="${fl}" ${sk}/>`; }
   if(id==='composite'){ pc=byId(FENCE.posts,S.fence.postColour).hex;
     for(let y=10.5;y<35;y+=3.1) b+=`<rect x="6" y="${y}" width="52" height="2.8" fill="${fl}" ${sk}/>`;
     b+=`<rect x="6" y="9" width="52" height="1.6" fill="${pc}"/><rect x="6" y="35.2" width="52" height="1.6" fill="${pc}"/>`; }
@@ -877,7 +880,7 @@ app.addEventListener('click',e=>{
   const a=b.dataset.act, p=P();
   if(a==='next'){ if(p.step<steps().length){p.step++;changed();V.camForStep(true)} }
   else if(a==='back'){ if(p.step>0){p.step--;changed();V.camForStep(true)} }
-  else if(a==='set'){ p[b.dataset.k]=b.dataset.val; if(b.dataset.k==='lock'||b.dataset.k==='handle') renderPanel._last=null; changed(); }
+  else if(a==='set'){ p[b.dataset.k]=b.dataset.val; if(b.dataset.k==='style'&&b.dataset.val==='vboard') p.colour='rustic'; if(b.dataset.k==='lock'||b.dataset.k==='handle') renderPanel._last=null; changed(); }
   else if(a==='tog'){ const k=b.dataset.k; if(k.startsWith('x:')) p.extras[k.slice(2)]=!p.extras[k.slice(2)]; else p[k]=!p[k]; changed(); }
   else if(a==='open'){ S.door.open=!S.door.open; renderVBar(); }
   else if(a==='eve'){ p.evening=!p.evening; renderVBar(); }
@@ -1217,6 +1220,7 @@ async function init3D(){
     const L=byId(FENCE.layouts,f.layout), ST=f.style, C=byId(FENCE.colours,f.colour), H=byId(FENCE.heights,f.height).m, herr=ST==='herringbone';
     const mat=C.wood?FM.wood(C.hex):std(C.hex,{roughness:C.id==='black'?.48:.42});
     const comp=ST==='composite', PCo=byId(FENCE.posts,f.postColour);
+    const vTones=ST==='vboard'&&C.wood?[.72,.86,1,1.1,1.22].map(k=>FM.wood('#'+new T.Color(C.hex).multiplyScalar(k).getHexString())):[mat];
     const steelM=std('#202123',{roughness:.45,metalness:.55}), postM=herr?steelM:comp?std(PCo.hex,{roughness:.5,metalness:.15}):mat;
     const herrM=herr?std('#fff',{map:tex('herring',T_herring()),roughness:.7}):null;
     const meshM=ST==='wired'?new T.MeshStandardMaterial({color:'#fff',map:tex('mesh',T_mesh()),alphaTest:.5,side:T.DoubleSide,metalness:.6,roughness:.4}):null;
@@ -1244,10 +1248,13 @@ async function init3D(){
         hb(steelM,len,.04,.05,cx,.04,0);hb(steelM,len,.04,.05,cx,hh-.04,0);for(const x of [a+.02,b-.02])pb(steelM,.04,ph,.05,x,.06+ph/2,0)}
       else if(ST==='wired'){const mh=hh-.2;hb(mat,len,.09,.045,cx,hh-.045,0);hb(mat,len,.07,.045,cx,.1,0);
         put(meshM,uvs(new T.PlaneGeometry(len,mh),len/.2,mh/.2),cx,.135+mh/2,-.03)}
-      else if(ST==='vboard'){const pl=.16,cap=.08,y0=pl,y1=hh-cap,bh=y1-y0,bw=.12,gap=.008,n=Math.max(1,Math.round((len+gap)/(bw+gap))),w=(len-(n-1)*gap)/n;
-        hb(mat,len,pl,.045,cx,pl/2,.006);hb(mat,len+.04,cap,.07,cx,hh-cap/2,0); // plinth board and capping rail
-        hb(mat,len,.06,.03,cx,y0+.12,-.03);hb(mat,len,.06,.03,cx,y1-.12,-.03); // rails behind the boards
-        for(let i=0;i<n;i++)pb(mat,w,bh,.022,a+w/2+i*(w+gap),y0+bh/2,0)}
+      else if(ST==='vboard'){ // rustic plank panel: wide top and bottom rails with trim strips, narrow planks in mixed tones over dark gaps
+        const rl=Math.min(.2,hh*.16),tr=.035,y0=rl+tr,y1=hh-rl-tr,bh=y1-y0,bw=.09,gap=.012,n=Math.max(1,Math.round((len+gap)/(bw+gap))),w=(len-(n-1)*gap)/n;
+        const tone=k=>vTones[Math.floor(Math.abs(Math.sin(k*12.9898+cx*78.233)*43758.5453)%1*vTones.length)];
+        hb(tone(1),len,rl,.035,cx,rl/2,.004);hb(mat,len,tr,.05,cx,rl+tr/2,.01);           // bottom rail and its trim
+        hb(tone(2),len,rl,.035,cx,hh-rl/2,.004);hb(mat,len,tr,.05,cx,hh-rl-tr/2,.01);     // top rail and its trim
+        for(let i=0;i<n;i++)pb(tone(i+3),w,bh,.022,a+w/2+i*(w+gap),y0+bh/2,0);
+        for(let i=0;i<n-1;i++)pb(tone(i+40),w,bh,.022,a+w+gap/2+i*(w+gap),y0+bh/2,-.028)} // offset rear planks close the gaps and finish the back
       else if(comp){hb(postM,len,.05,.06,cx,.075,0);hb(postM,len,.05,.06,cx,hh-.025,0);
         const g0=.1,g1=hh-.05,gap=.008,n=Math.max(2,Math.round((g1-g0+gap)/(.14+gap))),bh=(g1-g0-(n-1)*gap)/n;
         for(let i=0;i<n;i++)hb(mat,len,bh,.022,cx,g0+bh/2+i*(bh+gap),0)}
