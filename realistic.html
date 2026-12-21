@@ -466,6 +466,7 @@ const FENCE = {
     {id:'herringbone',name:'Herringbone',d:'Chevron cedar boards in a black steel frame',r100:245,r1000:215,fixed:'Mixed cedar boards in a black steel frame'},
     {id:'wired',name:'Wired',d:'Timber frame with welded wire mesh',r100:72,r1000:63},
     {id:'slat',name:'Geometric slat',d:'Diagonal slats on a raised frame',r100:205,r1000:180},
+    {id:'vboard',name:'Vertical board',d:'Grooved vertical boards with a capping rail and plinth',r100:185,r1000:160},
     {id:'composite',name:'Composite panel',d:'Horizontal composite boards between square aluminium posts',r100:165,r1000:145,posts:true},
   ],
   colours:[
@@ -710,6 +711,8 @@ function styleSVG(id,c){
     for(let y=15;y<32;y+=4) b+=`<rect x="6" y="${y}" width="52" height=".8" fill="${c.id==='white'?'#DDD8CF':fl}"/>`;
     for(const [x0,dir] of [[6,1],[32,-1]]) for(let t=-24;t<30;t+=4.2) b+=`<path d="M${dir>0?x0+t:x0+26-t} 13l${dir*13} 19" stroke="${c.id==='white'?'#CFC9BE':fl}" stroke-width="1.5"/>`;
     b+=`</g><rect x="6" y="11" width="52" height="2" fill="${fl}" ${sk}/><rect x="6" y="32" width="52" height="2" fill="${fl}" ${sk}/><rect x="31.2" y="13" width="1.6" height="19" fill="${fl}" ${sk}/>`; }
+  if(id==='vboard'){ for(let x=6;x<58;x+=3.7) b+=`<rect x="${x}" y="11.5" width="3.3" height="21.5" fill="${fl}" ${sk}/>`;
+    b+=`<rect x="5" y="8.5" width="54" height="3" fill="${fl}" ${sk}/><rect x="6" y="33" width="52" height="4" fill="${fl}" ${sk}/>`; }
   if(id==='composite'){ pc=byId(FENCE.posts,S.fence.postColour).hex;
     for(let y=10.5;y<35;y+=3.1) b+=`<rect x="6" y="${y}" width="52" height="2.8" fill="${fl}" ${sk}/>`;
     b+=`<rect x="6" y="9" width="52" height="1.6" fill="${pc}"/><rect x="6" y="35.2" width="52" height="1.6" fill="${pc}"/>`; }
@@ -782,7 +785,7 @@ function fenceStepHTML(id){
     <button class="opt ${f.layout===l.id?'on':''}" data-act="set" data-k="layout" data-val="${l.id}">${tickH}<div class="th">${layoutSVG(l.id)}</div><div class="n">${l.name}</div><div class="d">${l.d}</div><div class="p">≈ ${fmtM(fenceRuns({...f,layout:l.id}).m)}</div></button>`).join('')}</div>`;
   if(id==='style') return head('Pick your <em>fence</em>','Prices are per metre and include posts, fixings and fitting.')+`<div class="grid g2">${FENCE.styles.map(s=>`
     <button class="opt ${f.style===s.id?'on':''}" data-act="set" data-k="style" data-val="${s.id}">${tickH}<div class="th">${styleSVG(s.id,C)}</div><div class="n">${s.name}</div><div class="d">${s.d}</div><div class="p">$${s.r100} per metre</div></button>`).join('')}</div>
-    <p class="note">From 1000 m the rate drops: picket $92, herringbone $215, wired $63, geometric slat $180 and composite panel $145 per metre.</p>`;
+    <p class="note">From 1000 m the rate drops: picket $92, herringbone $215, wired $63, geometric slat $180, vertical board $160 and composite panel $145 per metre.</p>`;
   if(id==='colour') return head('Colour and <em>height</em>', ST.fixed ? `${ST.name} comes in one finish.` : ST.posts ? 'Pick the board colour, then the post colour.' : 'Stains and paints for the boards, posts and rails.')+
     (ST.fixed ? `<div class="summary"><div class="r"><span>Finish</span><span>${ST.fixed}</span></div></div>` : `<div class="grid g3">${FENCE.colours.map(c=>`
     <button class="sw ${f.colour===c.id?'on':''}" data-act="set" data-k="colour" data-val="${c.id}"><span class="dot" style="${finDot(c)};background-size:cover"></span><span class="n">${c.name}</span><span class="p">${c.fin}</span></button>`).join('')}</div>`)+
@@ -1308,6 +1311,10 @@ async function init3D(){
         hb(steelM,len,.04,.05,cx,.04,0);hb(steelM,len,.04,.05,cx,hh-.04,0);for(const x of [a+.02,b-.02])pb(steelM,.04,ph,.05,x,.06+ph/2,0)}
       else if(ST==='wired'){const mh=hh-.2;hb(mat,len,.09,.045,cx,hh-.045,0);hb(mat,len,.07,.045,cx,.1,0);
         put(meshM,uvs(new T.PlaneGeometry(len,mh),len/.2,mh/.2),cx,.135+mh/2,-.03)}
+      else if(ST==='vboard'){const pl=.16,cap=.08,y0=pl,y1=hh-cap,bh=y1-y0,bw=.12,gap=.008,n=Math.max(1,Math.round((len+gap)/(bw+gap))),w=(len-(n-1)*gap)/n;
+        hb(mat,len,pl,.045,cx,pl/2,.006);hb(mat,len+.04,cap,.07,cx,hh-cap/2,0); // plinth board and capping rail
+        hb(mat,len,.06,.03,cx,y0+.12,-.03);hb(mat,len,.06,.03,cx,y1-.12,-.03); // rails behind the boards
+        for(let i=0;i<n;i++)pb(mat,w,bh,.022,a+w/2+i*(w+gap),y0+bh/2,0)}
       else if(comp){hb(postM,len,.05,.06,cx,.075,0);hb(postM,len,.05,.06,cx,hh-.025,0);
         const g0=.1,g1=hh-.05,gap=.008,n=Math.max(2,Math.round((g1-g0+gap)/(.14+gap))),bh=(g1-g0-(n-1)*gap)/n;
         for(let i=0;i<n;i++)hb(mat,len,bh,.022,cx,g0+bh/2+i*(bh+gap),0)}
@@ -1339,7 +1346,7 @@ async function init3D(){
       for(const [a,b,k] of ops) if(k) gate(a,b,k===2);
     }
     RM=new T.Matrix4();
-    const ph0=ST==='picket'?H-.03:herr||comp?H+.02:H+.05; let lit=0;
+    const ph0=ST==='picket'?H-.03:herr||comp||ST==='vboard'?H+.02:H+.05; let lit=0;
     for(const p of posts.values()){const s=p.gate?PS+.04:PS, ph=ph0+(p.gate?.06:0);
       pb(postM,s,ph+.05,s,p.x,(ph-.05)/2,p.z);
       if(lampM){const c=s+.03;pb(postM,c,.03,c,p.x,ph+.015,p.z);pb(lampM,s*.8,.08,s*.8,p.x,ph+.07,p.z);pb(postM,c+.02,.025,c+.02,p.x,ph+.1225,p.z);
