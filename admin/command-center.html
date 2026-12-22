@@ -106,6 +106,9 @@ h1{margin:6px 0 0;font:500 34px/1.15 var(--serif)}
 .drawer.on{transform:none;opacity:1;pointer-events:auto}
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
 .dh p{margin:0}
+.dtx{flex:1;min-width:0}
+.dimg{width:52px;height:52px;border-radius:50%;flex-shrink:0}
+.jump img{width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:6px}
 .dh .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--wood);font-weight:700}
 .dh .t{font:600 22px/1.2 var(--serif);margin-top:4px}
 .dh .s{font-size:13px;color:var(--railSoft);margin-top:2px}
@@ -175,7 +178,7 @@ h1{margin:6px 0 0;font:500 34px/1.15 var(--serif)}
       </div>
       <span class="live"><span class="ping"><i></i><b></b></span>Live<span id="clock" class="num"></span></span>
     </div>
-    <p class="hint">Drag to look around · click the yard, a fence, a crew truck or a lead cube</p>
+    <p class="hint">Drag to look around · click the yard, a fence, a crew or a lead source</p>
 
     <div class="panels">
       <div class="col">
@@ -190,7 +193,7 @@ h1{margin:6px 0 0;font:500 34px/1.15 var(--serif)}
     </div>
 
     <div class="drawer" id="drawer" role="dialog" aria-label="Live stats">
-      <div class="dh"><div><p class="k">Live stats</p><p class="t" id="dT"></p><p class="s" id="dS"></p></div><button class="x" id="dX" aria-label="Close">✕</button></div>
+      <div class="dh"><img class="dimg" id="dImg" alt="" hidden><div class="dtx"><p class="k">Live stats</p><p class="t" id="dT"></p><p class="s" id="dS"></p></div><button class="x" id="dX" aria-label="Close">✕</button></div>
       <dl class="dstats num" id="dStats"></dl>
       <p class="dnote" id="dN"></p>
     </div>
@@ -226,8 +229,8 @@ const STYLES = [ // rate per metre, the panel's colours in the 3D world
   { id: 'wired', label: 'Wired', rate: 72, col: '#8E5530' },
 ];
 const CREWS = [
-  { id: 'north', label: 'North crew', area: 'Northern suburbs' }, { id: 'coast', label: 'Coastal crew', area: 'Beachside' },
-  { id: 'hills', label: 'Hills crew', area: 'Hills district' }, { id: 'south', label: 'South crew', area: 'Southern suburbs' },
+  { id: 'jack', label: "Jack's crew", area: 'Northern suburbs' }, { id: 'mia', label: "Mia's crew", area: 'Beachside' },
+  { id: 'liam', label: "Liam's crew", area: 'Hills district' }, { id: 'ava', label: "Ava's crew", area: 'Southern suburbs' },
 ];
 const SOURCES = [
   { id: 'google', label: 'Google search' }, { id: 'facebook', label: 'Facebook' }, { id: 'instagram', label: 'Instagram' },
@@ -272,10 +275,10 @@ function nodesFor(p) {
       note: 'Panels orbit the yard. The bigger the panel, the more homeowners designed this fence.' }; }),
     crews: CREWS.map(cr => { const n = cnt(c.crews, cr.label); return { id: cr.id, type: 'crew', label: cr.label, sub: `${cr.area} · ${t.label}`, weight: n,
       stats: [['Site surveys', num.format(n)], ['Metres measured', `${num.format(n * (36 + (cr.label.length % 5) * 3))} m`], ['Avg. job', money.format(Math.round(avgRate * 40))], ['Next visit', `${8 + (cr.label.length % 4)}:30`]],
-      note: 'Each truck is a crew on the ring road. The more surveys it has booked, the faster it drives.' }; }),
+      note: 'Each crew walks the ring road to their next site survey. The more surveys they have booked, the faster they go.' }; }),
     sources: SOURCES.map(s => { const n = cnt(c.sources, s.label); return { id: s.id, type: 'source', label: s.label, sub: `Lead source · ${t.label}`, weight: n,
       stats: [['Quote requests', num.format(n)], ['Share of quotes', `${((n / Math.max(t.quotes, 1)) * 100).toFixed(0)}%`], ['Est. pipeline', cmoney.format(n * AVERAGE_JOB)], ['Trend', n % 3 ? '▲ rising' : '■ steady']],
-      note: 'Each cube is where quote requests come from. The taller the cube, the more quotes it brought in.' }; }),
+      note: 'Each badge is a place quote requests come from. The higher and bigger it floats, the more quotes it brought in.' }; }),
   };
 }
 
@@ -320,10 +323,64 @@ for (let i = 7; i > 0; i--) FEED.push(fakeEvent(Date.now() - i * (40 + rnd() * 9
 FEED.reverse();
 
 /* =====================================================================
+   PICTURES drawn on a canvas: a badge per lead source, an avatar per crew
+   ===================================================================== */
+function drawLogo(g, s, id) {
+  const r = s / 2, disc = fill => { g.beginPath(); g.arc(r, r, r - s * .02, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+  g.save();
+  if (id === 'facebook') {
+    disc('#1877F2'); g.clip(); g.fillStyle = '#fff'; g.font = `700 ${s * .8}px Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText('f', r + s * .07, s * 1.02);
+  } else if (id === 'google') {
+    disc('#fff'); const R = s * .27, lw = s * .12, seg = (a0, a1, col) => { g.beginPath(); g.arc(r, r, R, a0 * Math.PI, a1 * Math.PI); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+    seg(-.02, .27, '#4285F4'); seg(.25, .78, '#34A853'); seg(.76, 1.24, '#FBBC05'); seg(1.22, 1.76, '#EA4335');
+    g.fillStyle = '#4285F4'; g.fillRect(r - s * .01, r - lw / 2, R + lw / 2 + s * .01, lw);
+  } else if (id === 'instagram') {
+    const gr = g.createLinearGradient(0, s, s, 0); [['#FEDA75', 0], ['#FA7E1E', .25], ['#D62976', .55], ['#962FBF', .8], ['#4F5BD5', 1]].forEach(([c, o]) => gr.addColorStop(o, c));
+    disc(gr); g.strokeStyle = '#fff'; g.lineWidth = s * .065; const q = s * .26, rr = s * .12;
+    g.beginPath(); g.roundRect(r - q, r - q, q * 2, q * 2, rr); g.stroke();
+    g.beginPath(); g.arc(r, r, s * .11, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(r + s * .155, r - s * .155, s * .03, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  } else if (id === 'direct') {
+    disc('#2B211B'); g.strokeStyle = '#F4F1EC'; g.lineWidth = s * .04; const R = s * .27;
+    g.beginPath(); g.arc(r, r, R, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(r, r, R * .45, R, 0, 0, Math.PI * 2); g.stroke();
+    for (const y of [-.45, 0, .45]) { const w = Math.sqrt(1 - y * y) * R; g.beginPath(); g.moveTo(r - w, r + y * R); g.lineTo(r + w, r + y * R); g.stroke(); }
+  } else { // referrals: two people
+    disc('#B8893A'); g.fillStyle = '#fff';
+    for (const [x, k] of [[-.12, .85], [.12, 1]]) { g.globalAlpha = k; g.beginPath(); g.arc(r + x * s, r - s * .1, s * .085 * k, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(r + x * s, r + s * .17, s * .15 * k, s * .12 * k, 0, Math.PI, 0); g.fill(); }
+  }
+  g.restore();
+}
+function drawAvatar(g, s, i) { // an illustrated crew member: hard hat, hi-vis vest
+  const r = s / 2, skin = ['#F1C7A5', '#8D5A3B', '#E0AC84', '#C68863'][i % 4], hat = ['#F2B705', '#FFFFFF', '#F26B1D', '#F2B705'][i % 4];
+  const bg = ['#C8763F', '#E6B450', '#5FB37A', '#D9B271'][i % 4], hair = ['#4A3020', '#1C1410', '#7A4A24', '#2A1C12'][i % 4];
+  g.save(); g.beginPath(); g.arc(r, r, r - s * .02, 0, Math.PI * 2); g.fillStyle = bg; g.fill(); g.clip();
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, s, s * .5);
+  g.fillStyle = skin; g.fillRect(r - s * .06, s * .62, s * .12, s * .12);                                  // neck
+  g.fillStyle = '#F07A1E'; g.beginPath(); g.ellipse(r, s * 1.02, s * .4, s * .3, 0, Math.PI, 0); g.fill();  // hi-vis vest
+  g.fillStyle = '#D9DDE0'; g.fillRect(r - s * .25, s * .78, s * .07, s * .3); g.fillRect(r + s * .18, s * .78, s * .07, s * .3); g.fillRect(r - s * .4, s * .9, s * .8, s * .05);
+  g.fillStyle = '#2B2B2B'; g.beginPath(); g.moveTo(r - s * .07, s * .72); g.lineTo(r, s * .84); g.lineTo(r + s * .07, s * .72); g.fill();
+  if (i % 2) { g.fillStyle = hair; g.beginPath(); g.ellipse(r, s * .46, s * .2, s * .22, 0, 0, Math.PI * 2); g.fill(); }   // longer hair behind
+  g.fillStyle = skin; g.beginPath(); g.ellipse(r, s * .5, s * .17, s * .19, 0, 0, Math.PI * 2); g.fill();                // face
+  g.fillStyle = skin; g.beginPath(); g.arc(r - s * .17, s * .5, s * .035, 0, Math.PI * 2); g.arc(r + s * .17, s * .5, s * .035, 0, Math.PI * 2); g.fill();
+  if (i === 0 || i === 2) { g.fillStyle = hair; g.beginPath(); g.ellipse(r, s * .6, s * .15, s * .1, 0, 0, Math.PI); g.fill(); } // beard
+  g.fillStyle = '#1B1A17'; g.beginPath(); g.arc(r - s * .06, s * .49, s * .018, 0, Math.PI * 2); g.arc(r + s * .06, s * .49, s * .018, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#7A3A2A'; g.lineWidth = s * .014; g.beginPath(); g.arc(r, s * .54, s * .05, .2 * Math.PI, .8 * Math.PI); g.stroke();
+  g.fillStyle = hat; g.beginPath(); g.arc(r, s * .41, s * .19, Math.PI, 0); g.fill();                     // hard hat
+  g.fillRect(r - s * .25, s * .39, s * .5, s * .045);
+  g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(r - s * .02, s * .23, s * .04, s * .17);
+  g.restore();
+  g.strokeStyle = '#fff'; g.lineWidth = s * .035; g.beginPath(); g.arc(r, r, r - s * .035, 0, Math.PI * 2); g.stroke();
+}
+const picCanvas = (draw, size) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return c; };
+const picFor = (n, size = 64) => n.type === 'source' ? picCanvas((g, s) => drawLogo(g, s, n.id), size) : n.type === 'crew' ? picCanvas((g, s) => drawAvatar(g, s, CREWS.findIndex(c => c.id === n.id)), size) : null;
+
+/* =====================================================================
    3D WORLD (after SnapServe's command center): the yard at the centre,
    fence panels orbiting it, crew trucks on the ring road, lead cubes.
    ===================================================================== */
-const RING = { hub: 3.2, style: 6.6, route: 10.5, cube: 14.5 };
+const RING = { hub: 3.2, style: 6.6, route: 10.5, cube: 12.7 };
 const HOME_POS = new THREE.Vector3(0, 14, 24), HOME_TGT = new THREE.Vector3(0, 1.2, 0);
 const K = { wood: new THREE.Color('#C8763F'), brass: new THREE.Color('#D9B271'), leaf: new THREE.Color('#5FB37A'), rail: new THREE.Color('#231A15'), cream: new THREE.Color('#F4F1EC'), honey: new THREE.Color('#E6B450') };
 let world = null;
@@ -412,28 +469,30 @@ function mountWorld(el) {
     const gl = glow(new THREE.Color(d.col).lerp(K.brass, .5), 2.8); gl.position.z = -.2; pv.add(gl); styleOrbit.add(pv);
     return register(d, pv, gl, { panel, targetScale: .7 + .75 * Math.sqrt((d.weight || 0) / max), phase: rnd() * 6.28, labelHeight: 1.15 });
   }
-  function buildTruck(d, i, n, max) { // a crew ute with fence boards on the back
-    const g = new THREE.Group(), body = new THREE.Group(), col = [K.wood, K.honey, K.leaf, K.brass][i % 4];
-    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.15, .3, .74), std(col, { emissive: col, emissiveIntensity: .15 })); tray.position.set(-.2, .42, 0);
-    for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, .05, .12), std('#B07A48')); b.position.set(-.2, .6 + k * .055, -.2 + k * .13); body.add(b); }
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(.55, .6, .7), std(K.cream)); cab.position.set(.66, .56, 0);
-    const ws = new THREE.Mesh(new THREE.BoxGeometry(.05, .22, .56), std(0x2b3a4a, { emissive: 0x6fb3ff, emissiveIntensity: .35 })); ws.position.set(.94, .68, 0);
-    body.add(tray, cab, ws);
-    const wg = new THREE.CylinderGeometry(.15, .15, .1, 16), wm = std(0x15100e);
-    for (const [x, z] of [[-.5, .37], [-.5, -.37], [.6, .37], [.6, -.37]]) { const w = new THREE.Mesh(wg, wm); w.rotation.x = Math.PI / 2; w.position.set(x, .16, z); body.add(w); }
-    const hl = glow(K.honey, .9); hl.position.set(1, .45, 0); body.add(hl); g.add(body);
-    const gl = glow(col, 2.4); gl.position.y = .3; g.add(gl); scene.add(g);
-    return register(d, g, gl, { angle: (i / Math.max(n, 1)) * Math.PI * 2, lane: i % 2 ? .45 : -.45, speed: .06 + .3 * ((d.weight || 0) / max), labelHeight: 1.5 });
+  const spriteTex = canvas => { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  function buildCrew(d, i, n, max) { // a crew member walking the ring road
+    const g = new THREE.Group(), col = [K.wood, K.honey, K.leaf, K.brass][i % 4];
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(.75, 40), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pad.rotation.x = -Math.PI / 2; pad.position.y = .03;
+    const rim = new THREE.Mesh(new THREE.RingGeometry(.72, .8, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9, depthWrite: false, side: THREE.DoubleSide }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = .04;
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .55, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .7 })); stalk.position.y = .3;
+    const gl = glow(col, 2.4); gl.position.y = 1.25;
+    const av = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(picFor(d, 256)), transparent: true })); av.scale.setScalar(1.45); av.position.y = 1.25; av.renderOrder = 2;
+    g.add(pad, rim, stalk, gl, av); scene.add(g);
+    return register(d, g, gl, { avatar: av, angle: (i / Math.max(n, 1)) * Math.PI * 2, lane: i % 2 ? .45 : -.45, speed: .06 + .3 * ((d.weight || 0) / max), phase: rnd() * 6.28, labelHeight: 2.3 });
   }
-  function buildCube(d, i, n, max) {
+  function buildSource(d, i, n, max) { // a lead source's badge floating on a glowing stand
     const g = new THREE.Group(), a = (i / Math.max(n, 1)) * Math.PI * 2 + Math.PI / Math.max(n, 1); g.position.set(Math.cos(a) * RING.cube, 0, Math.sin(a) * RING.cube);
-    const col = [K.leaf, K.brass, K.wood][i % 3], h = .6 + 3.2 * ((d.weight || 0) / max), geo = new THREE.BoxGeometry(1, 1, 1);
-    const col3 = new THREE.Group();
-    col3.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: .32, emissive: col, emissiveIntensity: .4, depthWrite: false })),
-      new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .95 })));
-    col3.scale.set(1, h, 1); col3.position.y = h / 2 + .5; g.add(col3);
-    const gl = glow(col, 3); gl.position.y = .4; g.add(gl); scene.add(g);
-    return register(d, g, gl, { column: col3, height: h, targetHeight: h, phase: rnd() * 6.28, labelHeight: h + 1.3 });
+    const col = { facebook: new THREE.Color('#1877F2'), google: new THREE.Color('#4285F4'), instagram: new THREE.Color('#D62976'), referral: K.brass, direct: K.cream }[d.id] || K.leaf;
+    const share = (d.weight || 0) / max, lift = 1.2 + 2.2 * share;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.55, .68, .14, 40), std(K.rail.clone().multiplyScalar(1.8))); base.position.y = .07;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.6, .025, 8, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .9 })); rim.rotation.x = Math.PI / 2; rim.position.y = .15;
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1, 10), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const gl = glow(col, 3);
+    const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(picFor(d, 256)), transparent: true })); badge.scale.setScalar(1.15); badge.renderOrder = 2;
+    g.add(base, rim, stalk, gl, badge); scene.add(g);
+    return register(d, g, gl, { stalk, badge, lift, targetLift: lift, targetScale: .85 + .35 * Math.sqrt(share), phase: rnd() * 6.28, labelHeight: lift + 1.6 });
   }
 
   function syncType(type, list, build) {
@@ -446,13 +505,13 @@ function mountWorld(el) {
       const s = (d.weight || 0) / max;
       if (type === 'style') n.targetScale = .7 + .75 * Math.sqrt(s);
       if (type === 'crew') n.speed = .06 + .3 * s;
-      if (type === 'source') n.targetHeight = .6 + 3.2 * s;
+      if (type === 'source') { n.targetLift = 1.2 + 2.2 * s; n.targetScale = .85 + .35 * Math.sqrt(s); }
     });
   }
   function sync(d) {
     const hub = nodes.get('hub');
     if (hub) { hub.data = d.hub; [hub.label.element.firstChild.textContent, hub.label.element.lastChild.textContent] = labelText(d.hub); } else buildHub(d.hub);
-    syncType('style', d.styles, buildStyle); syncType('crew', d.crews, buildTruck); syncType('source', d.sources, buildCube);
+    syncType('style', d.styles, buildStyle); syncType('crew', d.crews, buildCrew); syncType('source', d.sources, buildSource);
   }
 
   // a glowing packet flying from a lead cube into the yard when a quote arrives
@@ -471,7 +530,8 @@ function mountWorld(el) {
     const h = ray.intersectObjects([...nodes.values()].map(n => n.group), true).find(x => x.object.userData.nodeId); return h ? nodes.get(h.object.userData.nodeId) : null; }
   const showLabel = (n, v) => { if (n.type !== 'hub') n.label.element.classList.toggle('hide', !v); };
   function setHover(n) { if (hovered === n) return; if (hovered) { hovered.hover = false; showLabel(hovered, hovered.id === selected); } hovered = n; if (n) { n.hover = true; showLabel(n, true); } R.domElement.style.cursor = n ? 'pointer' : ''; }
-  const wpos = (n, v = new THREE.Vector3()) => n.group.getWorldPosition(v);
+  // where the camera looks: the badge or the avatar, not the foot of its stand
+  const wpos = (n, v = new THREE.Vector3()) => { n.group.getWorldPosition(v); v.y += n.type === 'source' ? (n.lift + .6) * n.scale : n.type === 'crew' ? 1.2 * n.scale : 0; return v; };
   const startTween = (toT, toP) => { tween = { s: performance.now(), d: reduced ? 0 : 1100, fT: ctl.target.clone(), fP: cam.position.clone(), toT, toP }; };
   function focus(id, notify) {
     const n = nodes.get(id); if (!n) return; const prev = selected && nodes.get(selected); selected = id; if (prev && prev !== n) showLabel(prev, false); showLabel(n, true); ctl.autoRotate = false;
@@ -503,9 +563,9 @@ function mountWorld(el) {
       if (n.flash) n.flash = Math.max(0, n.flash - dt * .8);
       if (n.type === 'style') { n.group.scale.setScalar(n.scale); n.group.position.y = 1.6 + Math.sin(time * 1.3 + n.phase) * .18 * mo;
         const p = n.group.getWorldPosition(sc); n.panel.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) - styleOrbit.rotation.y; }
-      else if (n.type === 'crew') { n.angle += dt * n.speed * mo; const r = RING.route + n.lane; n.group.position.set(Math.cos(n.angle) * r, 0, Math.sin(n.angle) * r); n.group.rotation.y = -(n.angle + Math.PI / 2); n.group.scale.setScalar(n.scale); }
-      else if (n.type === 'source') { n.height += (n.targetHeight - n.height) * Math.min(1, dt * 3); n.column.scale.set(1, n.height, 1);
-        n.column.position.y = n.height / 2 + .5 + Math.sin(time + n.phase) * .12 * mo; n.column.rotation.y += dt * .3 * mo; n.label.position.y = n.height + 1.3; n.group.scale.setScalar(n.scale); }
+      else if (n.type === 'crew') { n.angle += dt * n.speed * mo; const r = RING.route + n.lane; n.group.position.set(Math.cos(n.angle) * r, 0, Math.sin(n.angle) * r); n.avatar.position.y = 1.25 + Math.abs(Math.sin(time * 5 + n.phase)) * .1 * mo; n.glow.position.y = n.avatar.position.y; n.group.scale.setScalar(n.scale); }
+      else if (n.type === 'source') { n.lift += (n.targetLift - n.lift) * Math.min(1, dt * 3); const y = n.lift + .6 + Math.sin(time * 1.2 + n.phase) * .12 * mo;
+        n.stalk.scale.y = n.lift; n.stalk.position.y = n.lift / 2 + .1; n.badge.position.y = y; n.glow.position.y = y; n.label.position.y = n.lift + 1.6; n.group.scale.setScalar(n.scale); }
       else n.group.scale.setScalar(n.scale);
     });
     for (let i = packets.length - 1; i >= 0; i--) { const k = packets[i]; k.t += dt / 1.4; const e = ease(Math.min(k.t, 1));
@@ -530,6 +590,7 @@ function onSelect(id) {
   openId = id; const dr = $('drawer');
   if (!id) { dr.classList.remove('on'); return; }
   const n = allNodes().find(x => x.id === id); if (!n) return;
+  const pic = picFor(n, 128); $('dImg').hidden = !pic; if (pic) $('dImg').src = pic.toDataURL();
   $('dT').textContent = n.label; $('dS').textContent = n.sub; $('dN').textContent = n.note;
   $('dStats').innerHTML = n.stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   dr.classList.add('on');
@@ -537,8 +598,8 @@ function onSelect(id) {
 $('dX').onclick = () => { onSelect(null); world?.reset(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { onSelect(null); world?.reset(); } });
 
-const ICON = { hub: '🏡', style: '🪵', crew: '🚚', source: '🧊' };
-for (const n of allNodes()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${ICON[n.type]} ${n.label}`;
+const ICON = { hub: '🏡', style: '🪵' };
+for (const n of allNodes()) { const b = document.createElement('button'); b.type = 'button'; const pic = picFor(n); if (pic) { const im = new Image(); im.src = pic.toDataURL(); im.alt = ''; b.append(im, n.label); } else b.textContent = `${ICON[n.type]} ${n.label}`;
   b.onclick = () => { onSelect(n.id); world ? world.focus(n.id) : null; $('scene').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); }; $('jump').appendChild(b); }
 
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
