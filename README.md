@@ -1,6 +1,6 @@
-# Native Coast Fence Visualiser
+# Hollin Fence Visualiser
 
-A 3D fence layout visualiser built as a white-label concept (currently branded "Native Coast"). Customers plan a fence around a house in the browser, get a guide price and book a free site survey.
+A 3D fence layout visualiser built as a white-label concept (currently branded "Hollin"). Customers plan a fence around a house in the browser, get a guide price and book a free site survey.
 
 **Live:** https://ntc-visualiser.vercel.app
 

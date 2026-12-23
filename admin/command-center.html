@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Native Coast — Live command center</title>
+<title>Hollin — Live command center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
@@ -152,7 +152,7 @@ h1{margin:6px 0 0;font:500 34px/1.15 var(--serif)}
 <header>
   <div class="wrap">
     <div class="hb">
-      <div class="brand"><b>Native Coast</b><span>Fencing</span></div>
+      <div class="brand"><b>Hollin</b><span>Fencing</span></div>
       <nav aria-label="Admin"><a href="/admin/dashboard">Dashboard</a><a href="/admin/command-center" class="on" aria-current="page">Live command center</a></nav>
     </div>
     <button class="out" id="out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Sign out</span></button>
@@ -263,7 +263,7 @@ const bump = (list, label, n = 1) => { list.find(r => r.label === label).count +
 function nodesFor(p) {
   const t = P[p], c = C[p], avgRate = STYLES.reduce((a, s) => a + s.rate, 0) / STYLES.length;
   return {
-    hub: { id: 'hub', type: 'hub', label: 'Native Coast yard', sub: `Everything ${t.label}`, weight: 1,
+    hub: { id: 'hub', type: 'hub', label: 'Hollin yard', sub: `Everything ${t.label}`, weight: 1,
       stats: [['On the visualizer now', num.format(onSite)], ['Visitors', num.format(t.visitors)], ['Fences designed', num.format(t.completed)], ['Quote requests', num.format(t.quotes)], ['Site surveys', num.format(t.surveys)], ['Est. pipeline', cmoney.format(t.quotes * AVERAGE_JOB)]],
       note: 'The yard is the business. Everything around it feeds it: the fences people design, the crews out measuring, and where the leads come from.' },
     styles: STYLES.map(s => { const d = cnt(c.styles, s.label), q = cnt(c.styleQuotes, s.label); return { id: s.id, type: 'style', label: s.label, sub: `$${s.rate}/m · ${t.label}`, weight: d, col: s.col,

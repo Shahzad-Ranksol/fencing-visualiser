@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Native Coast — 3D Fence Configurator</title>
+<title>Hollin — 3D Fence Configurator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
@@ -261,7 +261,7 @@ h2 em{font-size:1.15em}
 .ai-note svg{width:16px;height:16px;color:var(--accent);flex:0 0 auto;margin-top:1px}
 .sheet footer{display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
 
-/* ================= premium theme · Native Coast ================= */
+/* ================= premium theme · Hollin ================= */
 :root{--bg:#F7F7F5;--card:#fff;--ink:#141414;--ink2:#3B3B3B;--muted:#76746F;--line:#E4E3DF;--soft:#F0EFEC;--accent:#7C5E33;--ok:#2F6B4F;--r:12px;
   --shadow:0 1px 1px rgba(20,20,20,.04),0 12px 32px -12px rgba(20,20,20,.12);
   --sans:'Manrope',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--serif:var(--sans);--ease:cubic-bezier(.2,.7,.2,1)}
@@ -338,7 +338,7 @@ h2{font-weight:700;letter-spacing:-.03em;font-size:24px;line-height:1.15}
 @container app (max-width:400px){.brand .bsub{display:none}}
 @container app (max-width:370px){.vbar .chip:not(.accent):not([data-act="prender"]){font-size:0;gap:0;padding:8px 9px}.vbar .chip svg{width:14px;height:14px}.brand .bsub{display:none}}
 @container app (max-width:560px){.chip{padding:7px 9px;font-size:11px;gap:5px}.chip svg{width:13px;height:13px}.vbar{gap:5px;left:10px;right:10px;bottom:10px}.vtag{font-size:11px;max-width:62%;padding:5px 9px}}
-/* Wordmark: Native Coast in Playfair Display over a tracked uppercase product line */
+/* Wordmark: Hollin in Playfair Display over a tracked uppercase product line */
 .brand{flex-direction:column;align-items:flex-start;gap:4px;line-height:1}
 .brand .mark{display:none}
 #brandName{font:500 22px/1 'Playfair Display',Georgia,serif;letter-spacing:-.005em;color:var(--ink)}
@@ -354,7 +354,7 @@ h2{font-weight:700;letter-spacing:-.03em;font-size:24px;line-height:1.15}
 <div class="shell">
 <div class="app" id="app" data-product="fence">
   <header class="top">
-    <div class="brand"><span class="mark" id="brandMark">NC</span><span id="brandName">Native Coast</span><span class="bsub" id="brandSub">Doors</span></div>
+    <div class="brand"><span class="mark" id="brandMark">H</span><span id="brandName">Hollin</span><span class="bsub" id="brandSub">Doors</span></div>
     <div class="right"><a class="vswitch" href="/realistic">Realistic 3D</a><span class="stepinfo" id="stepInfo">Takes 60 seconds</span></div>
   </header>
   <div class="progress"><i id="prog"></i></div>
@@ -390,8 +390,8 @@ const fmtK = n => n>=1e6 ? `$${trim(n/1e6,2)}M` : n>=1e4 ? `$${trim(n/1e3,1)}K` 
 /* Front-door configurator is switched off for now; set true to bring it back. */
 const DOORS_ENABLED = false;
 const BRANDS = {
-  door:    { mark:'NC', name:'Native Coast', sub:'Doors',    phone:'+1 (555) 010-0000', trust:[['Up to 5-yr','warranty'],['Solid wood','& Italian doors'],['Made by','professionals']] },
-  fence:   { mark:'NC', name:'Native Coast', sub:'Fencing', phone:'+1 (555) 010-0000', trust:[['Up to 15-yr','warranty'],['Posts set','in concrete'],['1,200+','fences built']] }
+  door:    { mark:'H', name:'Hollin', sub:'Doors',    phone:'+1 (555) 010-0000', trust:[['Up to 5-yr','warranty'],['Solid wood','& Italian doors'],['Made by','professionals']] },
+  fence:   { mark:'H', name:'Hollin', sub:'Fencing', phone:'+1 (555) 010-0000', trust:[['Up to 15-yr','warranty'],['Posts set','in concrete'],['1,200+','fences built']] }
 };
 /* Catalogue modelled on a premium supplier's range (solid wood & Italian doors, Italian handles,
    digital locks). Items marked est are estimates. */
@@ -818,7 +818,7 @@ function reviewHTML(){
     <div class="field"><label>Best time to call</label><div class="chips sm">${['Morning','Afternoon','Evening'].map(t=>`<button type="button" class="${L.time===t?'on':''}" data-act="time" data-val="${t}">${t}</button>`).join('')}</div></div>
     <label class="consent"><input type="checkbox" id="fConsent" ${L.consent?'checked':''}> Text and email me my design and quote. We never share your details.</label>
   </form>
-  ${d?'<p class="note">*Illustrative 12-month instalment plan. Final price confirmed after a free measurement. Concept pricing — to be confirmed by Native Coast.</p>':'<p class="note">Prices include posts, fixings and fitting, charged per metre of fence. Lengths are measured on the survey; the final price follows the measured length.</p>'}`;
+  ${d?'<p class="note">*Illustrative 12-month instalment plan. Final price confirmed after a free measurement. Concept pricing — to be confirmed by Hollin.</p>':'<p class="note">Prices include posts, fixings and fitting, charged per metre of fence. Lengths are measured on the survey; the final price follows the measured length.</p>'}`;
 }
 function miniStage(ph){return `<div class="mini-stage"><img class="bg" alt="Your house" src="${ph.src}"><div class="ov" style="left:${ph.x}%;top:${ph.y}%;width:${ph.w}%;transform:perspective(900px) rotateY(${ph.tilt}deg);filter:brightness(${ph.bright}%)"><img alt="" src="${ph.door}"></div></div>`}
 function successHTML(ref){
